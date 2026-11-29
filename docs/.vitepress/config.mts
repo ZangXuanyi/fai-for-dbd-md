@@ -46,6 +46,7 @@ export default defineConfig({
       { text: '第 3 章', link: '/rnn/' },
       { text: '第 4 章', link: '/transformer/' },
       { text: '第 5 章', link: '/gen/' },
+      { text: '第 6 章', link: '/rl/' },
       { text: '版权', link: '/licence' },
     ],
 
@@ -122,6 +123,18 @@ export default defineConfig({
               { text: '5.7 现代图像生成系统', link: '/gen/07-modern' },
               { text: '5.8 其他应用', link: '/gen/08-apps' },
               { text: '参考文献', link: '/gen/references' },
+            ],
+          },
+          {
+            text: '第 6 章 强化学习',
+            collapsed: false,
+            items: [
+              { text: '本章导读', link: '/rl/' },
+              { text: '6.2 基于值的方法', link: '/rl/02-value' },
+              { text: '6.3 基于策略的方法', link: '/rl/03-policy' },
+              { text: '6.4 基于熵的方法', link: '/rl/04-entropy' },
+              { text: '6.5 大模型的后训练', link: '/rl/05-post-training' },
+              { text: '参考文献', link: '/rl/references' },
             ],
           },
         ],
