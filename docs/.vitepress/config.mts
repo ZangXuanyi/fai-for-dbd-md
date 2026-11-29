@@ -8,10 +8,10 @@ export default defineConfig({
   lang: 'zh-CN',
   title: '人工智能基础知识手册',
   description: '从线性层到扩散模型与强化学习：一本讲「为什么」的人工智能基础讲义',
-  base: '/',
+  base: '/fai-for-dbd-md/',
 
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/fai-for-dbd-md/favicon.svg' }],
     ['meta', { name: 'theme-color', content: '#34557a' }],
   ],
 
