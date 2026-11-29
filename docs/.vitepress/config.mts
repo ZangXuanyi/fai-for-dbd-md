@@ -40,17 +40,27 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
-      { text: '代前言', link: '/history' },
+      {
+        text: '正文',
+        items: [
+          { text: '代前言：人工智能的历史与现状', link: '/history' },
+          { text: '第 1 章 线性层', link: '/linear' },
+        ],
+      },
       { text: '版权', link: '/licence' },
     ],
 
     sidebar: [
       {
-        text: '开始阅读',
+        text: '正文',
         items: [
           { text: '代前言：人工智能的历史与现状', link: '/history' },
-          { text: '版权与许可', link: '/licence' },
+          { text: '第 1 章 线性层', link: '/linear' },
         ],
+      },
+      {
+        text: '关于',
+        items: [{ text: '版权与许可', link: '/licence' }],
       },
     ],
 
