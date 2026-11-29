@@ -339,7 +339,7 @@ $$
 
 <Box type="corollary" title="推论 1.2" id="cor-1-2">
 
-那些会导致算法收敛到严格鞍点的初始点，其集合的 Lebesgue 测度为零。[[3]](./references.md#ref-3)
+那些会导致算法收敛到严格鞍点的初始点，其集合的 Lebesgue 测度为零（直观上就是“体积为零”，在高维空间里可以忽略不计）。[[3]](./references.md#ref-3)
 
 </Box>
 
