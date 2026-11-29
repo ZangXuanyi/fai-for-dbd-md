@@ -71,22 +71,17 @@ $$
 
 **第二，路由与内容分离。** $\mathbf{Q},\mathbf{K}$ 只决定“信息往哪流”，$\mathbf{V}$ 决定“流过去的是什么”。这种分离让模型可以在不同头里用不同的度量，而共享同一份内容表示。
 
-### 掩码与交叉注意力
+### 一个容易被忽略的性质：置换等变
 
-自回归生成时，位置 $i$ 不能看到 $j>i$ 的未来 token。做法是在 softmax 之前给这些位置加上 $-\infty$：
+若 $\pi$ 是任意置换，把输入的序列顺序打乱，注意力的输出也会被同样打乱：
 
 $$
-\mathbf{S}_{ij}\leftarrow
-\begin{cases}
-\mathbf{S}_{ij}, & j\le i,\\
--\infty, & j>i .
-\end{cases}
+\operatorname{Attn}(\mathbf{P}_\pi\mathbf{X})=\mathbf{P}_\pi\operatorname{Attn}(\mathbf{X}).
 \tag{4.3}
 $$
 
-$e^{-\infty}=0$，所以未来位置的权重严格为零，且归一化仍在有效位置上完成。这就是**因果掩码**（causal mask）。
+因为注意力只依赖两两内积，不依赖位置。**这意味着自注意力本身完全不知道词的顺序**——所以必须额外注入位置信息，这正是第 4 节位置编码的动机；而“只能看左边”的因果掩码，则要等到第 6 节讲 GPT 时再引入。
 
-交叉注意力（cross-attention）则把 $\mathbf{Q}$ 来自解码器、$\mathbf{K},\mathbf{V}$ 来自编码器，不加因果掩码——解码时可以完整阅读源序列。三者的区别可以记为：**编码器看自己；解码器自注意力看自己的过去；交叉注意力看编码器的全部。**
 
 ### 反向传播：把 softmax 的 Jacobian 写清楚
 
@@ -148,23 +143,14 @@ $$
 
 合计时间 $O(n^2(d_k+d_v))$，显存 $O(n^2)$。当 $n$ 从 512 涨到 32k 时，$n^2$ 涨了 4000 倍——这是所有“高效注意力”工作的出发点，也是第 6 节 KV cache 与 FlashAttention 要解决的问题。
 
-### 一个容易被忽略的性质：置换等变
-
-若 $\pi$ 是任意置换，把输入的序列顺序打乱，注意力的输出也会被同样打乱：
-
-$$
-\operatorname{Attn}(\mathbf{P}_\pi\mathbf{X})=\mathbf{P}_\pi\operatorname{Attn}(\mathbf{X}).
-$$
-
-因为注意力只依赖两两内积，不依赖位置。**这意味着自注意力本身完全不知道词的顺序**——所以必须额外注入位置信息，这正是第 4 节位置编码的动机。
-
 ## 本章目录
 
 4.2 [多头注意力与 $d_k$ 之谜](./02-multihead.md) —— 多头的数学结构、头的功能分化，以及那个没有完整答案的问题
 4.3 [Transformer Block](./03-block.md) —— 残差、LayerNorm/RMSNorm、FFN、Pre-LN 与 Post-LN
 4.4 [位置编码](./04-position.md) —— 正弦编码、可学习编码、RoPE 与长度外推
-4.5 [文本的表示与预训练范式](./05-nlp.md) —— Tokenizer、词嵌入、BERT/GPT/T5
-4.6 [推理与工程优化](./06-inference.md) —— KV cache、MQA/GQA、FlashAttention
-4.7 [现代大语言模型](./07-llm.md) —— GPT-2、LLaMA、DeepSeek-V2 与预训练流程
-4.8 [尚未解决的问题](./08-open.md) —— $d_k$ 最优尺寸、可解释性、长度外推与 MoE 的经验规律
+4.5 [文本的表示](./05-nlp.md) —— Tokenizer 与词嵌入
+4.6 [经典架构：T5、BERT 与 GPT](./06-architectures.md) —— 编码器/解码器是什么、因果掩码、三种预训练范式
+4.7 [推理与工程优化](./07-inference.md) —— KV cache、MQA/GQA、FlashAttention
+4.8 [现代大语言模型](./08-llm.md) —— GPT-2、LLaMA、DeepSeek-V2 及后续演进
+4.9 [尚未解决的问题](./09-open.md) —— $d_k$ 最优尺寸、可解释性、长度外推与 MoE 的经验规律
 [参考文献](./references.md)

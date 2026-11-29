@@ -38,14 +38,14 @@ $$
 \text{Mem}_{\text{KV}}
 =2\cdot L\cdot T\cdot h\cdot d_k\cdot b
 =4\,L\,T\,h\,d_k\ \text{bytes}\quad(\text{FP16}, b=2).
-\tag{4.27}
+\tag{4.28}
 $$
 
 代个数：$L=32$、$h=64$、$d_k=128$、$T=32768$，则每个 token 约 $1$ MB，总共约 **32 GB**——已经超过一张 24 GB 显卡的容量。这就是长上下文推理的第一道墙。
 
 <figure class="fai-fig">
   <img src="../assets/figures/transformer/kvcache.svg" alt="KV cache 显存随上下文长度增长" width="620">
-  <figcaption>图 4.3　KV cache 显存随上下文长度线性增长（L=32、d_k=128、FP16）。MHA 在 3 万 token 左右就逼近 32 GB；GQA/MQA 把 KV 头数降下来，曲线随之下降。</figcaption>
+  <figcaption>图 4.6　KV cache 显存随上下文长度线性增长（L=32、d_k=128、FP16）。MHA 在 3 万 token 左右就逼近 32 GB；GQA/MQA 把 KV 头数降下来，曲线随之下降。</figcaption>
 </figure>
 
 ## MQA 与 GQA
@@ -60,7 +60,7 @@ $$
 \text{Mem}_{\text{KV}}^{\text{GQA}}=\frac{g}{h}\,\text{Mem}_{\text{KV}}^{\text{MHA}},
 \qquad
 1\le g\le h .
-\tag{4.28}
+\tag{4.29}
 $$
 
 $g=1$ 退化为 MQA，$g=h$ 就是普通 MHA。LLaMA-2 70B、LLaMA-3 等都用 GQA（例如 $h=64$、$g=8$），在几乎不损失质量的前提下把 KV 显存降到 1/8。
@@ -79,7 +79,7 @@ $$
 m'=\max(m,\max \mathbf{s}),\quad
 \ell'=e^{m-m'}\ell+\sum_j e^{s_j-m'},\quad
 \mathbf{o}'=e^{m-m'}\mathbf{o}+\sum_j e^{s_j-m'}\mathbf{v}_j .
-\tag{4.29}
+\tag{4.30}
 $$
 
 每一步只用当前块的统计量，最后再除以 $\ell'$ 即可。**结果与标准 softmax 完全相同**（不是近似），但 HBM 访问量从 $O(n^2)$ 降到 $O(n^2d^2/M)$（$M$ 是 SRAM 大小），显存占用从 $O(n^2)$ 降到 $O(n)$，速度提升数倍。
@@ -97,7 +97,7 @@ $$
 
 $$
 \frac{2d^2}{8d^2}=0.25\ \text{FLOP/byte}.
-\tag{4.30}
+\tag{4.31}
 $$
 
 而现代 GPU 的算力/带宽比通常在 100 FLOP/byte 量级。也就是说，解码时 GPU 绝大部分时间在**等显存**，而不是在算。批处理（batch）能缓解这一点：同一份权重服务多个请求，把算术强度乘以批大小。
@@ -107,6 +107,20 @@ $$
 - 为什么 decode 的吞吐随 batch 增大而提升，直到显存带宽打满；
 - 为什么量化（FP16→INT8/FP8）能显著加速解码——它直接减少了要搬运的字节数；
 - 为什么 MoE 的推理不一定更快：虽然每 token 只激活部分专家，但**所有专家的权重都要放在显存里**，显存容量与带宽的压力并没有按激活比例下降。
+
+## 公开报告的数字
+
+下面这些数字来自论文或技术报告，**不是本书的实测数据**；列出来是为了给前面的机制分析一个量级参照。读者若要复现，请以原文的实验设置为准。
+
+| 技术 | 报告的效果 | 来源 |
+|---|---|---|
+| FlashAttention | 注意力部分 2–4× 加速、显存 5–20× 降低 | Dao 等人[[26]](./references.md#ref-26) |
+| MQA | KV cache 降到 $1/h$，解码访存同比下降 | Shazeer[[24]](./references.md#ref-24) |
+| GQA | 质量接近 MHA，速度接近 MQA；70B 上 KV 降为 $1/8$ | Ainslie 等人[[25]](./references.md#ref-25) |
+| MLA | KV cache 降低约 93%，推理吞吐提升约 5.76× | DeepSeek-V2[[31]](./references.md#ref-31) |
+| GPTQ 4-bit | 相对 FP16 约 3.25× 推理加速（A100） | Frantar 等人[[27]](./references.md#ref-27) |
+
+一个提醒：这些加速比都是在特定硬件、特定 batch/序列长度下测的，换一个场景可能差很远。这也是为什么第 4.7 节反复强调“先判断瓶颈是算力还是带宽”——**同一项技术在不同瓶颈下的收益完全不同**。
 
 ## 其他常用手段
 

@@ -28,6 +28,11 @@ $$
 
 展开后，乘积里始终包含一个恒等项 $\mathbf{I}$：**即使所有 $\partial F_j$ 都很小，梯度也能沿恒等路径原样传回去**。这是 ResNet 思想在 Transformer 里的延续，也是“100 层还能训”的第一个前提。
 
+<figure class="fai-fig">
+  <img src="../assets/figures/transformer/block.svg" alt="经典 Transformer Block 的结构" width="420">
+  <figcaption>图 4.2　一个经典 Transformer Block：Pre-LN 排列下的“归一化 → 子层 → 残差相加”，注意力与 FFN 各占一半。</figcaption>
+</figure>
+
 ## 归一化：LayerNorm 与 RMSNorm
 
 ### LayerNorm
@@ -104,7 +109,7 @@ $$
 
 <figure class="fai-fig">
   <img src="../assets/figures/transformer/preln.svg" alt="Pre-LN 与 Post-LN 的结构对比" width="620">
-  <figcaption>图 4.2　Pre-LN（左）与 Post-LN（右）：前者把归一化放在子层入口，残差路径上没有任何归一化；后者在残差相加之后归一化。</figcaption>
+  <figcaption>图 4.3　Pre-LN（左）与 Post-LN（右）：前者把归一化放在子层入口，残差路径上没有任何归一化；后者在残差相加之后归一化。</figcaption>
 </figure>
 
 差别在梯度上。对 Pre-LN，残差路径是纯恒等：
