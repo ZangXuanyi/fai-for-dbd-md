@@ -33,7 +33,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="fai-comments">
+  <section id="comments" class="fai-comments">
     <p class="fai-comments__title" role="heading" aria-level="2">评论</p>
     <p class="fai-comments__hint">
       评论基于 GitHub Discussions，需要登录 GitHub 账号；也可以在

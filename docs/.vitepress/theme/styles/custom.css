@@ -95,6 +95,7 @@ mjx-container[jax='CHTML'][display='true'] {
 /* ---------- 评论 ---------- */
 .fai-comments {
   margin-top: 3rem;
+  scroll-margin-top: calc(var(--vp-nav-height) + 1rem);
   padding-top: 1.5rem;
   border-top: 1px solid var(--vp-c-divider);
 }
