@@ -74,6 +74,11 @@ figure.fai-fig img {
   border-radius: 4px;
 }
 
+/* TikZ 导出的 SVG 是透明底：暗色模式下反相，避免黑线看不见 */
+html.dark figure.fai-fig img[src$='.svg'] {
+  filter: invert(1) hue-rotate(180deg);
+}
+
 figure.fai-fig figcaption {
   margin-top: 0.6rem;
   font-size: 0.85rem;
