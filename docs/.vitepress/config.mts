@@ -43,6 +43,7 @@ export default defineConfig({
       { text: '代前言', link: '/history' },
       { text: '第 1 章', link: '/linear/' },
       { text: '第 2 章', link: '/conv/' },
+      { text: '第 3 章', link: '/rnn/' },
       { text: '版权', link: '/licence' },
     ],
 
@@ -74,6 +75,20 @@ export default defineConfig({
               { text: '2.3 上采样层', link: '/conv/03-upsampling' },
               { text: '2.4 典型应用', link: '/conv/04-applications' },
               { text: '参考文献', link: '/conv/references' },
+            ],
+          },
+          {
+            text: '第 3 章 递归神经网络',
+            collapsed: false,
+            items: [
+              { text: '本章导读（含 3.1）', link: '/rnn/' },
+              { text: '3.2 沿时间反向传播', link: '/rnn/02-bptt' },
+              { text: '3.3 门控循环网络', link: '/rnn/03-gated' },
+              { text: '3.4 训练与推理的复杂度', link: '/rnn/04-complexity' },
+              { text: '3.5 现代循环网络', link: '/rnn/05-modern' },
+              { text: '3.6 PyTorch 实践', link: '/rnn/06-practice' },
+              { text: '3.7 Seq2Seq 与注意力', link: '/rnn/07-seq2seq' },
+              { text: '参考文献', link: '/rnn/references' },
             ],
           },
         ],
