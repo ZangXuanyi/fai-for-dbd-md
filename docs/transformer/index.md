@@ -67,7 +67,7 @@ $$
 \mathbf{Q}\mathbf{K}^\top=\mathbf{X}\,\mathbf{W}_Q\mathbf{W}_K^\top\,\mathbf{X}^\top
 $$
 
-相当于让模型自己学一个**度量矩阵** $\mathbf{M}=\mathbf{W}_Q\mathbf{W}_K^\top$。注意 $\mathbf{M}$ 一般不是对称的，所以“$i$ 关注 $j$”与“$j$ 关注 $i$”的分数可以不同——这正是语言里需要的方向性（主语看谓语与谓语看主语并不对等）[[3]](./references.md#ref-3)。
+相当于让模型自己学一个**度量矩阵** $\mathbf{M}=\mathbf{W}_Q\mathbf{W}_K^\top$。注意 $\mathbf{M}$ 一般不是对称的，所以“$i$ 关注 $j$”与“$j$ 关注 $i$”的分数可以不同——这正是语言里需要的方向性（主语看谓语与谓语看主语并不对等）。
 
 **第二，路由与内容分离。** $\mathbf{Q},\mathbf{K}$ 只决定“信息往哪流”，$\mathbf{V}$ 决定“流过去的是什么”。这种分离让模型可以在不同头里用不同的度量，而共享同一份内容表示。
 
@@ -158,7 +158,7 @@ $$
 - softmax：$O(n^2)$；
 - $\mathbf{P}\mathbf{V}$：$n^2d_v$。
 
-合计时间 $O(n^2(d_k+d_v))$，显存 $O(n^2)$。当 $n$ 从 512 涨到 32k 时，$n^2$ 涨了 4000 倍——这是所有“高效注意力”工作的出发点，也是第 6 节 KV cache 与 FlashAttention 要解决的问题。
+合计时间 $O(n^2(d_k+d_v))$，显存 $O(n^2)$。当 $n$ 从 512 涨到 32k 时，$n^2$ 涨了 4000 倍——这是所有“高效注意力”工作的出发点，也是第 7 节 KV cache 与 FlashAttention 要解决的问题。
 
 ## 本章目录
 

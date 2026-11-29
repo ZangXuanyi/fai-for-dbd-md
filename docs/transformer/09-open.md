@@ -65,7 +65,7 @@ DeepSeek-V2 的工程选择（细粒度专家、共享专家、MLA）效果很�
 
 - 损失尖峰（loss spike）时有发生，通常靠回滚、降学习率、改数据配比解决，缺乏预测性理论；
 - 为什么 warmup 对 Post-LN 必要、对 Pre-LN 不必要，只有渐近分析，没有有限宽度的定量理论；
-- 为什么某些初始化（如 $1/\sqrt{2N}$ 的残差缩放）有效，更多是经验；
+- 为什么某些初始化（如 $1/\sqrt{N}$ 的残差缩放）有效，更多是经验；
 - 批量大小、学习率、模型宽度的联合缩放规律，仍以实验拟合为主。
 
 ## 一个方法论上的提醒
@@ -79,12 +79,13 @@ DeepSeek-V2 的工程选择（细粒度专家、共享专家、MLA）效果很�
 
 ## 本章回顾
 
-1. 单头注意力：$\mathbf{Q},\mathbf{K},\mathbf{V}$ 的投影、softmax、掩码、反向传播与复杂度（第 1 节）；
-2. 多头：路由多样性的数学结构、头分化与冗余、$d_k$ 之谜（第 2 节）；
-3. Block：残差流、LayerNorm/RMSNorm、FFN、Pre-LN 与 Post-LN（第 3 节）；
-4. 位置编码：正弦、可学习、RoPE、长度外推（第 4 节）；
-5. 文本表示与预训练：Tokenizer、嵌入、BERT/GPT/T5（第 5 节）；
-6. 推理优化：KV cache、MQA/GQA、FlashAttention、解码带宽（第 6 节）；
-7. 现代大模型：GPT-2、LLaMA、DeepSeek-V2 与预训练流程（第 7 节）。
+1. 单头注意力：$\mathbf{Q},\mathbf{K},\mathbf{V}$ 的投影、softmax、反向传播与复杂度（4.1）；
+2. 多头：路由多样性的数学结构、头分化与冗余、$d_k$ 之谜（4.2）；
+3. Block：残差流、LayerNorm/RMSNorm、FFN、Pre-LN 与 Post-LN（4.3）；
+4. 位置编码：正弦、可学习、RoPE、长度外推（4.4）；
+5. 文本表示：Tokenizer 与词嵌入（4.5）；
+6. 经典架构：T5、BERT、GPT 与因果掩码（4.6）；
+7. 推理优化：KV cache、MQA/GQA、FlashAttention、解码带宽（4.7）；
+8. 现代大模型：GPT-2、LLaMA、DeepSeek-V2 与预训练流程（4.8）。
 
 Transformer 不是一个“被完全理解”的架构。它是一个被大量实验反复验证、被部分理论解释、但仍在不断产生新问题的架构。下一章我们会看到，这种“部分理解 + 大量工程”的模式，在生成模型里会以另一种形式重演。

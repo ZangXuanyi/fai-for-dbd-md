@@ -27,6 +27,6 @@ description: 第 3 章引用的文献与资料，按正文首次引用顺序编�
 18. <a id="ref-18"></a>Ilya Sutskever, Oriol Vinyals, Quoc V. Le. *Sequence to Sequence Learning with Neural Networks*. arXiv:1409.3215, 2014. [arXiv:1409.3215](https://arxiv.org/abs/1409.3215)
 19. <a id="ref-19"></a>Kyunghyun Cho, Bart van Merrienboer, Caglar Gulcehre 等. *Learning Phrase Representations using RNN Encoder-Decoder for Statistical Machine Translation*. arXiv:1406.1078, 2014. [arXiv:1406.1078](https://arxiv.org/abs/1406.1078)
 20. <a id="ref-20"></a>Williams, Ronald J., Zipser, David. *A Learning Algorithm for Continually Running Fully Recurrent Neural Networks*. Neural Computation, 1989.
-21. <a id="ref-21"></a>Dzmitry Bahdanau, Kyunghyun Cho, Yoshua Bengio. *Neural Machine Translation by Jointly Learning to Align and Translate*. arXiv:1409.0473, 2016. [arXiv:1409.0473](https://arxiv.org/abs/1409.0473)
+21. <a id="ref-21"></a>Dzmitry Bahdanau, Kyunghyun Cho, Yoshua Bengio. *Neural Machine Translation by Jointly Learning to Align and Translate*. arXiv:1409.0473, 2015. [arXiv:1409.0473](https://arxiv.org/abs/1409.0473)
 22. <a id="ref-22"></a>Minh-Thang Luong, Hieu Pham, Christopher D. Manning. *Effective Approaches to Attention-based Neural Machine Translation*. arXiv:1508.04025, 2015. [arXiv:1508.04025](https://arxiv.org/abs/1508.04025)
-23. <a id="ref-23"></a>Ashish Vaswani, Noam Shazeer, Niki Parmar 等. *Attention Is All You Need*. arXiv:1706.03762, 2023. [arXiv:1706.03762](https://arxiv.org/abs/1706.03762)
+23. <a id="ref-23"></a>Ashish Vaswani, Noam Shazeer, Niki Parmar 等. *Attention Is All You Need*. arXiv:1706.03762, 2017. [arXiv:1706.03762](https://arxiv.org/abs/1706.03762)

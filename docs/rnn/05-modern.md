@@ -84,7 +84,10 @@ S4 是**线性时不变**（LTI）系统：$A,B,C$ 与输入无关。这带来�
 Mamba（Gu 与 Dao[[12]](./references.md#ref-12)）的改动看似很小：让 $B,C$ 甚至 $A$ 的步长**依赖当前输入**：
 
 $$
-h_t = A(x_t) h_{t-1} + B(x_t) x_t,
+h_t = \bar A_t h_{t-1} + \bar B_t x_t,
+\qquad
+\bar A_t = \exp\bigl(\Delta(x_t)\,A\bigr),\;
+\bar B_t = \Delta(x_t)B(x_t),
 \qquad
 y_t = C(x_t) h_t .
 \tag{3.29}
@@ -107,7 +110,9 @@ $$
 $$
 S_t = S_{t-1} + \phi(k_t)\, v_t^\top,
 \qquad
-y_t = \phi(q_t)^\top S_t,
+z_t = z_{t-1} + \phi(k_t),
+\qquad
+y_t = \frac{\phi(q_t)^\top S_t}{\phi(q_t)^\top z_t},
 \tag{3.30}
 $$
 
@@ -127,7 +132,9 @@ RetNet[[15]](./references.md#ref-15) 则把“衰减”写成显式的 $\gamma^{
 $$
 C_t = f_t\, C_{t-1} + i_t\, v_t k_t^\top,
 \qquad
-h_t = o_t \odot \frac{C_t^\top q_t}{\max\bigl(|n_t^\top q_t|,\ \varepsilon\bigr)},
+n_t = f_t\, n_{t-1} + i_t\, k_t,
+\qquad
+h_t = o_t \odot \frac{C_t\, q_t}{\max\bigl(|n_t^\top q_t|,\ \varepsilon\bigr)},
 \tag{3.31}
 $$
 

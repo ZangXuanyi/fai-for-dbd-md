@@ -28,7 +28,7 @@ description: 编码器与解码器是什么、因果掩码、三种预训练范�
 
 ## T5：编码器–解码器的代表
 
-T5（Raffel 等人[[24]](./references.md#ref-24)）把“编码器–解码器”这套结构发挥到了极致，并提出一个统一视角：**所有任务都写成“文本到文本”**。
+T5（Raffel 等人[[23]](./references.md#ref-23)）把“编码器–解码器”这套结构发挥到了极致，并提出一个统一视角：**所有任务都写成“文本到文本”**。
 
 - 输入是一段文本（问题、文章、待翻译句子），输出也是一段文本（答案、摘要、译文）；
 - 预训练目标是**跨度破坏**（span corruption）：随机把输入中连续的一段 token 替换成哨兵符号，让解码器还原被替换的内容；
@@ -75,7 +75,7 @@ $$
 
 <figure class="fai-fig">
   <img src="../assets/figures/transformer/causal.svg" alt="因果掩码示意" width="420">
-  <figcaption>图 4.5　因果掩码：查询 $q_i$ 只能 attend 到 $k_j$（$j\le i$），灰色区域被置为 $-\infty$。</figcaption>
+  <figcaption>图 4.5　因果掩码：查询 q_i 只能 attend 到 k_j（j≤i），灰色区域被置为 −∞。</figcaption>
 </figure>
 
 掩码只是手段，真正的收益在**训练**：加上掩码后，一次前向就能并行算出所有位置的损失（每个位置都在预测下一个 token），而不需要像 RNN 那样逐步展开。这正是 Transformer 训练效率的来源。

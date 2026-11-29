@@ -26,7 +26,7 @@ description: MDP、值函数、策略梯度、最大熵，以及现代大模型�
 
 ## 马尔可夫决策过程
 
-把问题形式化，得到马尔可夫决策过程（MDP）：$(\mathcal{S},\mathcal{A},P,r,\gamma)$。
+把问题形式化，得到马尔可夫决策过程（MDP）：$(\mathcal{S},\mathcal{A},P,r,\gamma)$，初始状态 $s_0\sim\rho_0$。
 
 - $\mathcal{S}$：状态空间；$\mathcal{A}$：动作空间；
 - $P(s'\mid s,a)$：转移概率；
@@ -88,7 +88,9 @@ $$
 最优策略可以取成“对每个状态选 $Q^\star$ 最大的动作”：
 
 $$
-\pi^\star(a\mid s)=\arg\max_a Q^\star(s,a).
+a^\star(s)=\arg\max_a Q^\star(s,a),
+\qquad
+\pi^\star(a\mid s)=\mathbb{1}\bigl[a=a^\star(s)\bigr].
 \tag{6.7}
 $$
 

@@ -53,7 +53,7 @@ PyTorch 的方案是 `pack_padded_sequence`：
 ```python
 from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
 
-# lengths 必须是降序，且是 CPU 上的 LongTensor
+# lengths 须在 CPU 上；顺序任意，enforce_sorted=False 会自动排序
 lengths = torch.tensor([20, 17, 9, 5])
 x = torch.randn(4, 20, 32)
 

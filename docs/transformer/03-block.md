@@ -126,7 +126,7 @@ $$
 =\mathbf{J}_{\operatorname{LN}}\Bigl(\mathbf{I}+\frac{\partial F_\ell}{\partial\mathbf{x}^{(\ell)}}\Bigr),
 $$
 
-而 $\mathbf{J}_{\operatorname{LN}}$ 的谱半径通常小于 1，连乘之后梯度会衰减。Xiong 等人[[12]](./references.md#ref-12) 的分析指出：Post-LN 在初始化时输出层附近的梯度很大，需要**学习率预热**（warmup）才能稳住；Pre-LN 则对 warmup 不敏感，可以直接用较大的学习率。
+而 $\mathbf{J}_{\operatorname{LN}}$ 在“均值方向”与“归一化方向”上的特征值为 0，其余方向为 $\gamma_i/\sigma$；Post-LN 的输入是 $\mathbf{x}+F(\mathbf{x})$，其 $\sigma=\sqrt{1+\operatorname{Var}F}>1$，所以这些特征值的模通常小于 1，连乘之后梯度会衰减（这与“初始化时输出端梯度偏大”作用于不同位置，并不矛盾）。Xiong 等人[[12]](./references.md#ref-12) 的分析指出：Post-LN 在初始化时输出层附近的梯度很大，需要**学习率预热**（warmup）才能稳住；Pre-LN 则对 warmup 不敏感，可以直接用较大的学习率。
 
 这就是为什么 GPT-2 之后的模型几乎都用 Pre-LN（或它的变体），而原始 Transformer 用的是 Post-LN + warmup。
 
@@ -136,7 +136,7 @@ $$
 
 | 组件 | 参数量 |
 |---|---|
-| $\mathbf{W}_Q,\mathbf{W}_K,\mathbf{V}_O$ | $4d^2$ |
+| $\mathbf{W}_Q,\mathbf{W}_K,\mathbf{W}_V,\mathbf{W}_O$ | $4d^2$ |
 | FFN（两层） | $8d^2$ |
 | 两个 LayerNorm | $4d$ |
 | 合计 | $\approx 12d^2$ |
@@ -151,6 +151,10 @@ $$
 举个数：$L=32$、$d=4096$、$V=32000$，则 $12\times32\times4096^2\approx6.4\times10^{9}$，加上嵌入约 $2.6\times10^{8}$，总计约 6.7B——与 LLaMA-7B 的量级吻合（实际 6.7B）。
 
 这个账本说明：**大模型的参数主要花在 FFN 上（$8d^2$ 对 $4d^2$），而不是注意力上**。所以“注意力是 Transformer 的核心”说的是计算结构，不是参数分布。
+
+## 一个旁证：Block 的通用性
+
+这套“归一化 → 子层 → 残差”的 Block 并不只用于语言模型。扩散模型的去噪主干最初是 UNet，后来也被换成了纯 Transformer 的 DiT（Peebles 与 Xie）：把潜变量切成 patch、用 adaLN 注入时间步条件，其余结构与语言模型里的 Block 几乎一致。同一个 Block 能在图像与文本上通用，说明它抓住的是“深度残差 + 注意力 + 逐位置非线性”这个通用骨架，而不是某种模态特有的归纳偏置。
 
 ## 小结
 

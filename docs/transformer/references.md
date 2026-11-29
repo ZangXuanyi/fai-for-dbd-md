@@ -7,8 +7,8 @@ description: 第 4 章引用的文献与资料，按正文首次引用顺序编�
 
 本章引用的文献与资料，按正文首次引用顺序编号。部分 2025–2026 年的进展来自技术报告与公开报道，已在条目中标注来源类型。
 
-1. <a id="ref-1"></a>Ashish Vaswani and Noam Shazeer and Niki Parmar and Jakob Uszkoreit and Llion Jones and Aidan N. Gomez and Lukasz Kaiser and Illia Polosukhin. *Attention Is All You Need*. arXiv:1706.03762, 2023. [arXiv:1706.03762](https://arxiv.org/abs/1706.03762)
-2. <a id="ref-2"></a>Dzmitry Bahdanau and Kyunghyun Cho and Yoshua Bengio. *Neural Machine Translation by Jointly Learning to Align and Translate*. arXiv:1409.0473, 2016. [arXiv:1409.0473](https://arxiv.org/abs/1409.0473)
+1. <a id="ref-1"></a>Ashish Vaswani and Noam Shazeer and Niki Parmar and Jakob Uszkoreit and Llion Jones and Aidan N. Gomez and Lukasz Kaiser and Illia Polosukhin. *Attention Is All You Need*. arXiv:1706.03762, 2017. [arXiv:1706.03762](https://arxiv.org/abs/1706.03762)
+2. <a id="ref-2"></a>Dzmitry Bahdanau and Kyunghyun Cho and Yoshua Bengio. *Neural Machine Translation by Jointly Learning to Align and Translate*. arXiv:1409.0473, 2015. [arXiv:1409.0473](https://arxiv.org/abs/1409.0473)
 3. <a id="ref-3"></a>Peter Shaw and Jakob Uszkoreit and Ashish Vaswani. *Self-Attention with Relative Position Representations*. arXiv:1803.02155, 2018. [arXiv:1803.02155](https://arxiv.org/abs/1803.02155)
 4. <a id="ref-4"></a>Elena Voita and David Talbot and Fedor Moiseev and Rico Sennrich and Ivan Titov. *Analyzing Multi-Head Self-Attention: Specialized Heads Do the Heavy Lifting, the Rest Can Be Pruned*. arXiv:1905.09418, 2019. [arXiv:1905.09418](https://arxiv.org/abs/1905.09418)
 5. <a id="ref-5"></a>Kevin Clark and Urvashi Khandelwal and Omer Levy and Christopher D. Manning. *What Does BERT Look At? An Analysis of BERT's Attention*. arXiv:1906.04341, 2019. [arXiv:1906.04341](https://arxiv.org/abs/1906.04341)

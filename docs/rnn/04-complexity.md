@@ -17,7 +17,7 @@ $$
 h_t = \tanh\bigl(\underbrace{W x_t}_{d\times d_x} + \underbrace{U h_{t-1}}_{d\times d} + b\bigr).
 $$
 
-乘加次数约为 $2d^2 + 2dd_x$（每个乘加算 2 FLOPs），于是长度为 $T$ 的序列、批大小为 $B$ 的一层前向为
+乘加（MAC）次数约为 $d^2+dd_x$，即 $2(d^2+dd_x)$ FLOPs，于是长度为 $T$ 的序列、批大小为 $B$ 的一层前向为
 
 $$
 \text{FLOPs}_{\text{fwd}} \approx 2BT\bigl(d^2 + dd_x\bigr).
@@ -99,15 +99,15 @@ $$
 取 $d=1024$、$T=4096$、单层：
 
 - 循环层前向约 $2Td^2 \approx 8.6\times10^{9}$ FLOPs；
-- 自注意力前向约 $4T^2d \approx 6.9\times10^{13}$ FLOPs。
+- 自注意力前向约 $4T^2d \approx 6.9\times10^{10}$ FLOPs。
 
-注意力的 FLOPs 高了约 **8000 倍**，但因为高度并行，实际耗时反而可能更短。这提醒我们：**复杂度分析要和并行度一起看**，否则会得出完全错误的结论。
+注意力的 FLOPs 只高了约 **8 倍**，但它的并行度完全不同：循环层被拆成 4096 个串行小算子，注意力是少数几个大矩阵乘。结果反而是注意力更快。这提醒我们：**复杂度分析要和并行度一起看**，否则会得出完全错误的结论。
 
 </Box>
 
 <figure class="fai-fig">
   <img src="../assets/figures/rnn/flops.svg" alt="循环层与自注意力的计算量对比" width="620">
-  <figcaption>图 3.6　循环层 $O(Td^2)$ 与自注意力 $O(T^2d)$ 的前向计算量（$d=1024$，双对数坐标）。 crossover 大约在 $T\approx d/2=512$ 附近；序列越长，二次项越吃亏。</figcaption>
+  <figcaption>图 3.6　循环层 O(Td²) 与自注意力 O(T²d) 的前向计算量（d=1024，双对数坐标）。crossover 大约在 T≈d/2=512 附近；序列越长，二次项越吃亏。</figcaption>
 </figure>
 
 ## 并行扫描：把递推也并行起来

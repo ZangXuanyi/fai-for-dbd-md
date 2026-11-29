@@ -42,11 +42,11 @@ $$
 
 ### 策略梯度定理
 
-上面的式子还可以化简。用因果性（$t$ 时刻之后的奖励不影响之前的动作）与基线技巧，可以得到
+上面的式子还可以化简。用因果性（$a_t$ 不会影响 $t$ 之前的奖励，故 $\sum_{t'<t}\gamma^{t'}r_{t'}$ 在期望中消掉）与基线技巧，可以得到
 
 $$
 \nabla_\theta J(\theta)
-=\mathbb{E}_{\pi_\theta}\Bigl[\sum_{t}\nabla_\theta\log\pi_\theta(a_t\mid s_t)\;
+=\mathbb{E}_{\pi_\theta}\Bigl[\sum_{t}\gamma^t\,\nabla_\theta\log\pi_\theta(a_t\mid s_t)\;
 \bigl(Q^{\pi_\theta}(s_t,a_t)-b(s_t)\bigr)\Bigr],
 \tag{6.14}
 $$
@@ -59,7 +59,7 @@ $$
 
 $$
 \nabla_\theta J
-\approx\frac{1}{N}\sum_{i}\sum_t\nabla_\theta\log\pi_\theta(a_t^{(i)}\mid s_t^{(i)})
+\approx\frac{1}{N}\sum_{i}\sum_t\gamma^t\,\nabla_\theta\log\pi_\theta(a_t^{(i)}\mid s_t^{(i)})
 \bigl(G_t^{(i)}-b(s_t^{(i)})\bigr).
 \tag{6.15}
 $$
@@ -76,9 +76,10 @@ $$
 然后同时更新策略（actor）与值函数（critic）：
 
 $$
-\theta\leftarrow\theta+\alpha_\theta\hat{A}_t\nabla_\theta\log\pi_\theta(a_t\mid s_t),
+\theta\leftarrow\theta+\alpha_\theta\gamma^t\hat{A}_t\nabla_\theta\log\pi_\theta(a_t\mid s_t),
 \qquad
-\phi\leftarrow\phi-\alpha_\phi\nabla_\phi\bigl(\hat{A}_t\bigr)^2 .
+y_t=r_t+\gamma V_{\bar\phi}(s_{t+1}),\quad
+\phi\leftarrow\phi-\alpha_\phi\nabla_\phi\bigl(V_\phi(s_t)-y_t\bigr)^2 .
 \tag{6.17}
 $$
 
@@ -129,7 +130,7 @@ $$
 
 ## 策略方法的取舍
 
-- **优点**：能处理连续/高维动作，能学随机策略，策略更新有理论保证（策略梯度是无偏的）；
+- **优点**：能处理连续/高维动作，能学随机策略；REINFORCE 型估计（用真实回报或 $Q$）是无偏的；
 - **缺点**：方差大、样本效率低（on-policy，数据用完就丢）、对超参数与基线敏感。
 
 这也是为什么后来的大模型后训练几乎都用 PPO 的变体：它足够稳，且能直接优化“序列级”的奖励。

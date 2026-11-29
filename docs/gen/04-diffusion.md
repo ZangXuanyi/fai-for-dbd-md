@@ -138,7 +138,7 @@ $$
 -\underbrace{\log p_\theta(\mathbf{x}_0\mid\mathbf{x}_1)}_{L_0}\Bigr].
 $$
 
-$L_T$ 与参数无关（前向是固定的），可以忽略。每个 $L_{t-1}$ 是两个高斯的 KL：它们的方差相同（都取 $\tilde\beta_t$），所以 KL 只取决于均值之差：
+$L_T$ 与参数无关（前向是固定的），可以忽略。DDPM 取 $\boldsymbol{\Sigma}_\theta=\tilde\beta_t\mathbf{I}$（固定方差，不学习）。于是每个 $L_{t-1}$ 是两个同方差高斯的 KL，只取决于均值之差：
 
 $$
 L_{t-1}
@@ -147,7 +147,7 @@ L_{t-1}
 \bigl\|\boldsymbol{\epsilon}-\boldsymbol{\epsilon}_\theta(\mathbf{x}_t,t)\bigr\|^2 .
 $$
 
-最后一步代入了两个均值的表达式——**均值之差正好正比于噪声之差**。Ho 等人发现，把前面的系数丢掉、用等权重的简单损失，训练更稳定、效果更好：
+最后一步代入了两个均值的表达式——**均值之差正好正比于噪声之差**。Ho 等人[[10]](./references.md#ref-10)发现，把前面的系数丢掉、用等权重的简单损失，训练更稳定、效果更好：
 
 $$
 \mathcal{L}_{\text{simple}}
@@ -163,7 +163,7 @@ $$
 $$
 \mathbf{x}_{t-1}
 =\frac{1}{\sqrt{\alpha_t}}\Bigl(\mathbf{x}_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\boldsymbol{\epsilon}_\theta(\mathbf{x}_t,t)\Bigr)
-+\sqrt{\beta_t}\,\mathbf{z},
++\sqrt{\tilde\beta_t}\,\mathbf{z},
 \qquad
 \mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})\ \ (t>1),
 $$
@@ -188,7 +188,7 @@ $$
 \tag{5.23}
 $$
 
-（对 $\mathbf{x}_0$ 取期望后，这个关系对边缘分布 $q_t(\mathbf{x}_t)$ 同样成立。）也就是说，**预测噪声等价于预测得分**（差一个已知的缩放）。于是“去噪”与“沿着密度梯度走”是同一件事：
+对边缘分布，需要用后验加权：$\nabla\log q_t(\mathbf{x}_t)=\mathbb{E}_{p(\mathbf{x}_0\mid\mathbf{x}_t)}[\nabla\log q_t(\mathbf{x}_t\mid\mathbf{x}_0)]$，并把右端的 $\boldsymbol{\epsilon}$ 换成 $\mathbb{E}[\boldsymbol{\epsilon}\mid\mathbf{x}_t]$。也就是说，**预测噪声等价于预测得分**（差一个已知的缩放）。于是“去噪”与“沿着密度梯度走”是同一件事：
 
 - 得分匹配（Song 等[[11]](./references.md#ref-11)）从 $q_t$ 的得分出发，用 Langevin 动力学采样；
 - DDPM 从离散的加噪链出发，用高斯反向转移采样。
@@ -208,7 +208,7 @@ $$
 \tag{5.24}
 $$
 
-其中 $\hat{\mathbf{x}}_0$ 是由 $\mathbf{x}_t$ 和预测噪声反推的“干净样本估计”。当步长取大时，采样变成确定性的，几十步就能出图。后来的 DPM-Solver 等把这一步做到 10–20 步，扩散才真正具备实用价值。
+其中 $\hat{\mathbf{x}}_0$ 是由 $\mathbf{x}_t$ 和预测噪声反推的“干净样本估计”。取 $\sigma_t=0$（即 $\eta=0$）时反向过程本身就是确定性的，因此可以把步长放大到几十步——随机性由 $\eta$ 控制，与步长无关。后来的 DPM-Solver 等把这一步做到 10–20 步，扩散才真正具备实用价值。
 
 ## 无分类器引导（CFG）
 

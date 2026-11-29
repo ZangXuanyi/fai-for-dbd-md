@@ -54,7 +54,7 @@ $$
 
 <figure class="fai-fig">
   <img src="../assets/figures/rnn/rnn-lstm.jpg" alt="LSTM 结构示意图" width="720">
-  <figcaption>图 3.4　LSTM 的结构示意图[[9]](./references.md#ref-9)</figcaption>
+  <figcaption>图 3.4　LSTM 的结构示意图</figcaption>
 </figure>
 
 直观上，LSTM 像一个人应付连续考试：考前把知识写进记忆（输入门），考试时挑相关的回忆（输出门），考完一门忘掉无关的（遗忘门）。这个类比很形象，但真正解释“为什么它能缓解梯度消失”的，还是数学。
@@ -140,12 +140,12 @@ $$
 
 <figure class="fai-fig">
   <img src="../assets/figures/rnn/lstm-computation-graph.svg" alt="LSTM 计算图与梯度高速公路" width="720">
-  <figcaption>图 3.5　LSTM 的计算过程示意（省略 $x_t$ 与 $h_{t-1}$ 的输入）。红色路径是细胞状态的直通路径：梯度只被 $f_t$ 缩放，不经过 $\tanh$ 或 Sigmoid 的导数。</figcaption>
+  <figcaption>图 3.5　LSTM 的计算过程示意（省略 x_t 与 h_{t-1} 的输入）。红色路径是细胞状态的直通路径：梯度只被 f_t 缩放，不经过 tanh 或 Sigmoid 的导数。</figcaption>
 </figure>
 
 ## GRU：少一个门，够不够用
 
-GRU（Cho 等人[[7]](./references.md#ref-7)）把 LSTM 的三门简化为两门，并去掉了独立的细胞状态：
+GRU（Chung 等人[[7]](./references.md#ref-7)，原始形式见 Cho 等人[[19]](./references.md#ref-19)）把 LSTM 的三门简化为两门，并去掉了独立的细胞状态：
 
 $$
 \begin{aligned}
@@ -222,3 +222,5 @@ LSTM 比 GRU 多约 $1/3$ 的参数，主要花在输出门上。当 $d_h\gg d_x
 **多层堆叠**：把第 $\ell$ 层的输出序列作为第 $\ell+1$ 层的输入，得到更深的表示。层数增加带来的梯度问题与普通深层网络类似，通常配合残差连接与归一化使用。
 
 这些扩展不改变上一节的复杂度结论：每层仍是 $O(Td^2)$ 的时间、$O(Td)$ 的激活显存。
+
+关于 LSTM/GRU 的梯度推导与实现细节，可参考[[9]](./references.md#ref-9)。

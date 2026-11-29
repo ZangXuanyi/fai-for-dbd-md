@@ -91,7 +91,7 @@ $$
 
 <figure class="fai-fig">
   <img src="../assets/figures/rnn/simple-rnn-computation-graph.svg" alt="朴素 RNN 的计算图" width="680">
-  <figcaption>图 3.2　朴素 RNN 的计算图：$W,U,b,V,\theta$ 在所有时间步共享；$h_t$ 同时依赖 $x_t$ 与 $h_{t-1}$。</figcaption>
+  <figcaption>图 3.2　朴素 RNN 的计算图：W、U、b、V、θ 在所有时间步共享；h_t 同时依赖 x_t 与 h_{t-1}。</figcaption>
 </figure>
 
 ### 状态、马尔可夫性与参数共享

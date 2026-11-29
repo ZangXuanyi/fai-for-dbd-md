@@ -147,20 +147,20 @@ $$
 
 $$
 \mathcal{J}_{\text{GRPO}}(\theta)
-=\mathbb{E}_{q,\{o_i\}}\Bigl[\frac{1}{G}\sum_{i=1}^{G}
-\min\bigl(\rho_i\hat{A}_i,\;
-\operatorname{clip}(\rho_i,1-\epsilon,1+\epsilon)\hat{A}_i\bigr)
+=\mathbb{E}_{q,\{o_i\}}\Bigl[\frac{1}{G}\sum_{i=1}^{G}\frac{1}{|o_i|}\sum_{t=1}^{|o_i|}
+\min\bigl(\rho_{i,t}\hat{A}_i,\;
+\operatorname{clip}(\rho_{i,t},1-\epsilon,1+\epsilon)\hat{A}_i\bigr)
 -\beta\,D_{\mathrm{KL}}(\pi_\theta\|\pi_{\text{ref}})\Bigr],
 \tag{6.38}
 $$
 
-其中 $\rho_i=\pi_\theta(o_i\mid q)/\pi_{\theta_{\text{old}}}(o_i\mid q)$。
+其中 $\rho_{i,t}=\pi_\theta(o_{i,t}\mid q,o_{i,<t})/\pi_{\theta_{\text{old}}}(o_{i,t}\mid q,o_{i,<t})$ 是 token 级比值，除以 $|o_i|$ 做长度归一化。
 
 组内均值就是一个“免费的基线”：同一道题内，比平均好的回答被强化，比平均差的被抑制。这样既省掉了 critic 的显存，又保留了 PPO 的稳定性。
 
 ### RLOO、REINFORCE++ 与 DAPO
 
-- **RLOO**（Ahmadi 等[[14]](./references.md#ref-14)）：用“留一法”基线——对第 $i$ 个样本，用其余 $G-1$ 个样本的均值做基线，避免自己给自己当基线带来的偏差；
+- **RLOO**（Ahmadian 等[[14]](./references.md#ref-14)）：用“留一法”基线——对第 $i$ 个样本，用其余 $G-1$ 个样本的均值做基线，避免自己给自己当基线带来的偏差；
 - **REINFORCE++**（Hu 等[[15]](./references.md#ref-15)）：去掉 PPO 的裁剪，改用全局优势归一化 + token 级归一化，实现更简单、在大模型上更稳；
 - **DAPO**（Yu 等[[16]](./references.md#ref-16)）：在 GRPO 上做四项工程改进——**clip-higher**（上界比下界宽，鼓励探索）、**动态采样**（丢掉全对/全错的组，保证每组都有梯度）、**token 级损失**（长回答不被稀释）、**超长惩罚**（对超长输出做软惩罚，控制长度膨胀）。
 
@@ -172,8 +172,9 @@ DeepSeek-R1（DeepSeek-AI[[17]](./references.md#ref-17)）给出了一条可复�
 
 1. **R1-Zero**：从基座模型直接做 RL（GRPO + 规则奖励：答案正确 + 格式合规），不做 SFT。结果模型自发出现了长链推理、自我检查等行为——说明推理能力可以从 RL 中“长出来”；
 2. **R1**：先用少量冷启动数据做 SFT，再 RL，解决 R1-Zero 的可读性与语言混杂问题；
-3. **拒绝采样 + 再 SFT**：用 RL 后的模型生成大量高质量轨迹，筛出正确的，做第二轮 SFT；
-4. **蒸馏**：把大模型的推理轨迹蒸馏到小模型，让小模型也获得推理能力。
+3. **拒绝采样 + 再 SFT**：用 RL 后的模型生成大量高质量轨迹，筛出正确的，重训 V3-Base 做第二轮 SFT；
+4. **全场景 RL**：用覆盖数学、代码、写作、通用对话的 prompt 再做一轮 RL，兼顾推理与通用对齐；
+5. **蒸馏**：把大模型的推理轨迹蒸馏到小模型，让小模型也获得推理能力。
 
 R1 的意义不只是“效果好”，而是把后训练的配方公开了：**规则奖励 + 组相对优势 + 冷启动 + 蒸馏**。之后的大量工作（DAPO、RLOO、各种 “Zero” 复现）都是在这套配方上做改进。
 

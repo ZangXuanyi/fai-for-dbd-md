@@ -50,7 +50,7 @@ Q^\pi(s,a)=r(s,a)+\gamma\,\mathbb{E}_{s'}\bigl[V^\pi(s')\bigr].
 \tag{6.24}
 $$
 
-注意 $-\log\pi$ 相当于“选择这个动作的代价”：策略越分散，这个代价的期望越小。把两式合并，得到 **soft 贝尔曼方程**：
+注意 $-\alpha\log\pi$ 的期望就是 $\alpha\mathcal{H}(\pi)$：**策略越分散，熵越大，这一项越大**。它被加进目标，正是为了奖励探索。把两式合并，得到 **soft 贝尔曼方程**：
 
 $$
 Q^\pi(s,a)=r(s,a)+\gamma\,\mathbb{E}_{s'}\Bigl[\mathbb{E}_{a'\sim\pi}\bigl(Q^\pi(s',a')-\alpha\log\pi(a'\mid s')\bigr)\Bigr].
@@ -61,7 +61,7 @@ $$
 
 ### 最优策略的形式
 
-对式 (6.23) 在“$\sum_a\pi=1$”约束下求极值，用拉格朗日乘子可得
+对式 (6.23) 在“$\sum_a\pi=1$”约束下求极值，用拉格朗日乘子，对**给定的** $Q$ 可得 $\pi(a\mid s)\propto\exp(Q(s,a)/\alpha)$。要得到下面这个“最优策略”的形式，还需要利用 soft 贝尔曼最优算子的不动点 $V^\star(s)=\alpha\log\sum_a\exp(Q^\star(s,a)/\alpha)$：该不动点同时给出 softmax 策略。
 
 $$
 \pi^\star(a\mid s)
