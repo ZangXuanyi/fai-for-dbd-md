@@ -70,8 +70,29 @@ figure.fai-fig {
 figure.fai-fig img {
   display: block;
   max-width: 100%;
+  height: auto;
   margin: 0 auto;
   border-radius: 4px;
+}
+
+/* 并排的多张子图 */
+.fai-figrow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  align-items: end;
+  margin: 1.75rem 0;
+}
+
+.fai-figrow figure.fai-fig {
+  margin: 0;
+  min-width: 0;
+}
+
+.fai-figrow figure.fai-fig img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
 }
 
 /* TikZ 导出的 SVG 是透明底：暗色模式下反相，避免黑线看不见 */
