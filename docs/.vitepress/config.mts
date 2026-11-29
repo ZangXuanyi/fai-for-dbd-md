@@ -40,38 +40,9 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
-      {
-        text: '正文',
-        items: [
-          { text: '代前言：人工智能的历史与现状', link: '/history' },
-          {
-            text: '第 1 章 线性层',
-            collapsed: false,
-            items: [
-              { text: '本章导读', link: '/linear/' },
-              { text: '1.1 机器学习究竟做了个什么事情', link: '/linear/01-ml-basics' },
-              { text: '1.2 简单的分类问题', link: '/linear/02-classification' },
-              { text: '1.3 简单的回归问题', link: '/linear/03-regression' },
-              { text: '1.4 复杂的非线性问题与多层神经网络', link: '/linear/04-nonlinear' },
-              { text: '1.5 从理论到实践：怎样训练一个模型', link: '/linear/05-training' },
-              { text: '1.6 使用 PyTorch 的实操', link: '/linear/06-pytorch' },
-              { text: '参考文献', link: '/linear/references' },
-            ],
-          },
-          {
-            text: '第 2 章 卷积神经网络',
-            collapsed: false,
-            items: [
-              { text: '本章导读', link: '/conv/' },
-              { text: '2.1 卷积层', link: '/conv/01-conv-layer' },
-              { text: '2.2 池化层', link: '/conv/02-pooling' },
-              { text: '2.3 上采样层', link: '/conv/03-upsampling' },
-              { text: '2.4 典型应用', link: '/conv/04-applications' },
-              { text: '参考文献', link: '/conv/references' },
-            ],
-          },
-        ],
-      },
+      { text: '代前言', link: '/history' },
+      { text: '第 1 章', link: '/linear/' },
+      { text: '第 2 章', link: '/conv/' },
       { text: '版权', link: '/licence' },
     ],
 
@@ -85,12 +56,11 @@ export default defineConfig({
             collapsed: false,
             items: [
               { text: '本章导读', link: '/linear/' },
-              { text: '1.1 机器学习究竟做了个什么事情', link: '/linear/01-ml-basics' },
-              { text: '1.2 简单的分类问题', link: '/linear/02-classification' },
-              { text: '1.3 简单的回归问题', link: '/linear/03-regression' },
-              { text: '1.4 复杂的非线性问题与多层神经网络', link: '/linear/04-nonlinear' },
-              { text: '1.5 从理论到实践：怎样训练一个模型', link: '/linear/05-training' },
-              { text: '1.6 使用 PyTorch 的实操', link: '/linear/06-pytorch' },
+              { text: '1.1 简单的分类问题', link: '/linear/02-classification' },
+              { text: '1.2 简单的回归问题', link: '/linear/03-regression' },
+              { text: '1.3 复杂的非线性问题与多层神经网络', link: '/linear/04-nonlinear' },
+              { text: '1.4 从理论到实践：怎样训练一个模型', link: '/linear/05-training' },
+              { text: '1.5 使用 PyTorch 的实操', link: '/linear/06-pytorch' },
               { text: '参考文献', link: '/linear/references' },
             ],
           },
