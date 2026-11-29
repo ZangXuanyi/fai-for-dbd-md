@@ -42,5 +42,5 @@ description: 第 4 章引用的文献与资料，按正文首次引用顺序编�
 33. <a id="ref-33"></a>Hwang, Chi-gyu. *Why AI model Jev that judges and decides instead of chatting is drawing attention*. Digital Today, 2026. [链接](https://www.digitaltoday.co.kr/en/view/106516/why-new-ai-model-jev-that-judges-and-decides-instead-of-chatting-is-drawing-attention)
 34. <a id="ref-34"></a>DeepSeek-AI. *DeepSeek-V3 Technical Report*. arXiv:2412.19437, 2024. [arXiv:2412.19437](https://arxiv.org/abs/2412.19437)
 35. <a id="ref-35"></a>DeepSeek-AI. *DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning*. arXiv:2501.12948, 2025. [arXiv:2501.12948](https://arxiv.org/abs/2501.12948)
-36. <a id="ref-36"></a>AMD. *AMD Instinct MI355X GPUs Power DeepSeek-V3.2-Exp*. AMD Technical Article, 2025. [链接](https://www.amd.com/en/developer/resources/technical-articles/2025/amd-instinct-mi335x-gpu-supports-deepseek-v3-2-exp.html)
-37. <a id="ref-37"></a>The Batch. *How DeepSeek's V4.1 Architecture Reduces Cache Reads*. DeepLearning.AI, 2026. [链接](https://www.deeplearning.ai/the-batch/deepseeks-flash-leapfrogs-pro-again)
+36. <a id="ref-36"></a>DeepSeek-AI. *DeepSeek-V3.2-Exp: Boosting Long-Context Efficiency with DeepSeek Sparse Attention*. Technical Report, 2025. [链接](https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf)
+37. <a id="ref-37"></a>DeepSeek-AI. *DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression*. Technical Report, 2026. [链接](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)
