@@ -1,7 +1,7 @@
 # 人工智能基础知识手册（在线版）
 
 《人工智能基础知识手册》的 Markdown 版本，发布在 GitHub Pages：
-<https://realkawaiibaka.com/>。
+<https://realkawaiibaka.com/fai-for-dbd-md/>。
 
 原始 LaTeX 源码在 [ZangXuanyi/fai-for-dbd](https://github.com/ZangXuanyi/fai-for-dbd)。
 
@@ -31,4 +31,4 @@ docs/                  站点内容（Markdown）
 - 站点代码、插图源文件（`.ts`/`.vue` 等）：[AGPL-3.0](./LICENSE)
 - 原始 LaTeX 源码：[LGPL-3.0](https://github.com/ZangXuanyi/fai-for-dbd)
 
-详见 [版权与许可](https://realkawaiibaka.com/licence.html)。
+详见 [版权与许可](https://realkawaiibaka.com/fai-for-dbd-md/licence.html)。

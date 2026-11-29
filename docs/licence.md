@@ -19,7 +19,7 @@ description: 本书文字与插图的 CC BY 4.0 许可、站点代码与插图�
 
 建议的引用格式：
 
-> 臧炫懿.《人工智能基础知识手册》. 2026. <https://realkawaiibaka.com/>
+> 臧炫懿.《人工智能基础知识手册》. 2026. <https://realkawaiibaka.com/fai-for-dbd-md/>
 
 ## 站点代码与插图源文件：AGPL-3.0
 
