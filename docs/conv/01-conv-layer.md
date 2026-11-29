@@ -138,6 +138,16 @@ W_{\text{out}} = \left\lfloor\frac{W_{\text{in}} + 2p - k_w}{s}\right\rfloor + 1
 \tag{2.6}
 $$
 
+这个公式不是背出来的，数一数窗口起点就得到。以高度方向为例：补零后输入长度为 $H_{\text{in}}+2p$，核高 $k_h$。若窗口起点为 $0,s,2s,\dots$，第 $i$ 个窗口覆盖 $[is,\;is+k_h-1]$，要求它不越界：
+
+$$
+is+k_h-1\le H_{\text{in}}+2p-1
+\quad\Longleftrightarrow\quad
+i\le\frac{H_{\text{in}}+2p-k_h}{s}.
+$$
+
+$i$ 从 $0$ 开始取整数，所以合法的 $i$ 有 $\bigl\lfloor (H_{\text{in}}+2p-k_h)/s\bigr\rfloor+1$ 个——这正是式 (2.6)。宽度方向同理。
+
 这里默认膨胀率（dilation）为 1。若使用空洞卷积，把 $k_h$ 换成 $d(k_h-1)+1$ 即可。
 
 当 $s=1$、$p=0$ 时，输出尺寸恰好为 $(H_{\text{in}}-k_h+1) \times (W_{\text{in}}-k_w+1)$；若希望输出尺寸与输入尺寸保持一致（这在许多现代网络架构中很常见），只需选择 $p = \lfloor k_h/2\rfloor$（假设核尺寸为奇数），同时保持 $s=1$。比如，一个 $3\times3$ 的卷积核配合 $p=1$ 即可得到同样高宽的输出特征图。

@@ -108,7 +108,24 @@ $$
 \tag{4.5}
 $$
 
-其中 $\mathbf{1}\mathbf{1}^\top$ 把每行的和广播回整行，$\odot$ 是逐元素乘。这一步是注意力反向传播的核心，也是最容易被写错的地方：**减去的不是 $\mathrm{d}\mathbf{P}$ 的行和，而是 $\mathrm{d}\mathbf{P}\odot\mathbf{P}$ 的行和**。
+这个式子也可以逐行推出来。对一行 $\mathbf{p}=\operatorname{softmax}(\mathbf{s})$，由 $p_i=e^{s_i}/\sum_k e^{s_k}$ 求导：
+
+$$
+\frac{\partial p_i}{\partial s_j}
+=\frac{e^{s_i}\delta_{ij}\sum_k e^{s_k}-e^{s_i}e^{s_j}}{\bigl(\sum_k e^{s_k}\bigr)^2}
+=p_i\delta_{ij}-p_ip_j
+=p_i(\delta_{ij}-p_j).
+$$
+
+于是对任意上游梯度 $g_i=\partial\mathcal{L}/\partial p_i$，
+
+$$
+\frac{\partial\mathcal{L}}{\partial s_j}
+=\sum_i g_i\,p_i(\delta_{ij}-p_j)
+=p_j\Bigl(g_j-\sum_i g_i p_i\Bigr),
+$$
+
+写成矩阵就是 $\mathrm{d}\mathbf{S}=\mathbf{P}\odot(\mathrm{d}\mathbf{P}-(\mathrm{d}\mathbf{P}\odot\mathbf{P})\mathbf{1}\mathbf{1}^\top)$。其中 $\mathbf{1}\mathbf{1}^\top$ 把每行的和广播回整行，$\odot$ 是逐元素乘。这一步是注意力反向传播的核心，也是最容易被写错的地方：**减去的不是 $\mathrm{d}\mathbf{P}$ 的行和，而是 $\mathrm{d}\mathbf{P}\odot\mathbf{P}$ 的行和**。
 
 有了 $\mathrm{d}\mathbf{S}$，再用 $\mathbf{S}=\mathbf{Q}\mathbf{K}^\top/\sqrt{d_k}$：
 

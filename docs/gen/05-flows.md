@@ -11,7 +11,22 @@ description: 变量替换、耦合层与 Glow，以及条件流匹配、最优�
 
 ## 标准化流：可逆变换 + 变量替换
 
-设 $\mathbf{z}\sim p_0$，$\mathbf{x}=f_\theta(\mathbf{z})$，其中 $f_\theta$ 可逆且可微。由变量替换公式：
+流模型的出发点是：如果前推映射 $f_\theta$ 可逆，那么前推分布的密度可以**精确写出**。
+
+先看一维。设 $x=f(z)$、$f$ 单调可逆，$z\sim p_0$。$x$ 落在区间 $[x,x+dx]$ 的概率，等于 $z$ 落在对应区间 $[z,z+dz]$ 的概率：
+
+$$
+p_\theta(x)\,|dx|=p_0(z)\,|dz|.
+$$
+
+于是
+
+$$
+p_\theta(x)=p_0\bigl(f^{-1}(x)\bigr)\left|\frac{dz}{dx}\right|
+=p_0\bigl(f^{-1}(x)\bigr)\left|\frac{df^{-1}}{dx}\right|.
+$$
+
+推广到 $n$ 维，一维的导数换成 Jacobian 行列式（它衡量“体积被拉伸/压缩了多少倍”）：
 
 $$
 p_\theta(\mathbf{x})
@@ -19,6 +34,8 @@ p_\theta(\mathbf{x})
 \left|\det\frac{\partial f_\theta^{-1}}{\partial\mathbf{x}}\right|.
 \tag{5.26}
 $$
+
+直观上，**概率质量守恒**：$f$ 把一小块体积映到另一小块，密度就要按体积变化的比例反向缩放，行列式正是这个比例。
 
 取对数并写成对 $\mathbf{x}$ 的期望，得到精确的负对数似然：
 

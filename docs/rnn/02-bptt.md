@@ -51,6 +51,31 @@ $$
 
 其中第一项是 $V^\top \frac{\partial \mathcal{L}_t}{\partial \hat{y}_t}$，第二项把未来传回来的梯度“逆着时间”搬回来。当 $t=T$ 时没有未来，$\delta_T = V^\top \frac{\partial \mathcal{L}_T}{\partial \hat{y}_T}$。
 
+把式 (3.4) 按分量写出来会更清楚。设 $h_{t+1}=f(z_{t+1})$、$z_{t+1}=Wh_t+\cdots$，则
+
+$$
+\frac{\partial h_{t+1,k}}{\partial h_{t,i}}
+=\tanh'(z_{t+1,k})\,U_{ki},
+$$
+
+代回链式法则：
+
+$$
+\delta_{t,i}
+=\frac{\partial\mathcal{L}_t}{\partial h_{t,i}}
++\sum_k \delta_{t+1,k}\,\tanh'(z_{t+1,k})\,U_{ki}.
+$$
+
+写成矩阵就是
+
+$$
+\delta_t
+=\Bigl(\frac{\partial \mathcal{L}_t}{\partial h_t}\Bigr)
++\operatorname{diag}\bigl(1-h_{t+1}^{\odot 2}\bigr)U^{\top}\delta_{t+1},
+$$
+
+它与式 (3.6) 的连乘形式完全等价——只是把“未来所有步的贡献”写成了递推。
+
 关键的因子是**单步 Jacobian**
 
 $$

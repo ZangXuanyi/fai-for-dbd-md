@@ -19,9 +19,39 @@ q(\mathbf{x}_t\mid\mathbf{x}_{t-1})
 \tag{5.17}
 $$
 
-其中 $\beta_t\in(0,1)$ 是噪声调度。每一步都做一次“缩小 + 加噪”，$T$ 步之后 $\mathbf{x}_T$ 近似为标准高斯。
+其中 $\beta_t\in(0,1)$ 是噪声调度。等价地写成采样式：
 
-这个马尔可夫链有一个非常有用的闭式性质：**任意时刻都可以直接从 $\mathbf{x}_0$ 采样**。记 $\alpha_t=1-\beta_t$、$\bar\alpha_t=\prod_{s=1}^t\alpha_s$，则
+$$
+\mathbf{x}_t=\sqrt{1-\beta_t}\,\mathbf{x}_{t-1}+\sqrt{\beta_t}\,\boldsymbol{\epsilon}_{t-1},
+\qquad \boldsymbol{\epsilon}_{t-1}\sim\mathcal{N}(\mathbf{0},\mathbf{I}).
+$$
+
+记 $\alpha_t=1-\beta_t$、$\bar\alpha_t=\prod_{s=1}^t\alpha_s$。这个链有一个非常好的性质：**任意时刻都能直接写成 $\mathbf{x}_0$ 加一次噪声**。下面用归纳法证明。
+
+$t=1$ 时显然 $\mathbf{x}_1=\sqrt{\alpha_1}\mathbf{x}_0+\sqrt{1-\alpha_1}\boldsymbol{\epsilon}$。假设
+
+$$
+\mathbf{x}_{t-1}=\sqrt{\bar\alpha_{t-1}}\,\mathbf{x}_0+\sqrt{1-\bar\alpha_{t-1}}\,\boldsymbol{\epsilon}',
+$$
+
+代入 $\mathbf{x}_t=\sqrt{\alpha_t}\mathbf{x}_{t-1}+\sqrt{\beta_t}\boldsymbol{\epsilon}''$：
+
+$$
+\mathbf{x}_t
+=\sqrt{\alpha_t\bar\alpha_{t-1}}\,\mathbf{x}_0
++\underbrace{\sqrt{\alpha_t(1-\bar\alpha_{t-1})}\,\boldsymbol{\epsilon}'
++\sqrt{\beta_t}\,\boldsymbol{\epsilon}''}_{\text{两个独立高斯的和}}.
+$$
+
+两个独立零均值高斯相加仍是高斯，方差相加：
+
+$$
+\alpha_t(1-\bar\alpha_{t-1})+\beta_t
+=1-\alpha_t\bar\alpha_{t-1}
+=1-\bar\alpha_t .
+$$
+
+所以
 
 $$
 q(\mathbf{x}_t\mid\mathbf{x}_0)
@@ -41,46 +71,124 @@ $$
 
 ## 反向过程：学一个去噪网络
 
-真实的反向分布 $q(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$ 需要知道数据分布，不可得。DDPM 用一个高斯分布去近似：
+真实的反向分布 $q(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$ 需要知道数据分布，不可得。但**如果额外给定 $\mathbf{x}_0$，后验是高斯且可算的**。由贝叶斯公式，
+
+$$
+q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)
+\propto q(\mathbf{x}_t\mid\mathbf{x}_{t-1})\,q(\mathbf{x}_{t-1}\mid\mathbf{x}_0),
+$$
+
+右边是两个高斯密度的乘积。把指数上的二次型配方（complete the square），得到
+
+$$
+q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)
+=\mathcal{N}\bigl(\mathbf{x}_{t-1};\tilde{\boldsymbol{\mu}}_t,\tilde\beta_t\mathbf{I}\bigr),
+$$
+
+其中
+
+$$
+\tilde{\boldsymbol{\mu}}_t
+=\frac{\sqrt{\alpha_t}(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}\,\mathbf{x}_t
++\frac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1-\bar\alpha_t}\,\mathbf{x}_0,
+\qquad
+\tilde\beta_t=\frac{\beta_t(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}.
+$$
+
+把式 (5.19) 反解出 $\mathbf{x}_0$：
+
+$$
+\mathbf{x}_0=\frac{\mathbf{x}_t-\sqrt{1-\bar\alpha_t}\,\boldsymbol{\epsilon}}{\sqrt{\bar\alpha_t}},
+$$
+
+代回均值，化简得
+
+$$
+\tilde{\boldsymbol{\mu}}_t
+=\frac{1}{\sqrt{\alpha_t}}\Bigl(\mathbf{x}_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\boldsymbol{\epsilon}\Bigr).
+$$
+
+这一步很关键：**后验均值只依赖 $\mathbf{x}_t$ 和加进去的噪声 $\boldsymbol{\epsilon}$**。于是我们不必让网络直接预测 $\mathbf{x}_0$ 或均值，**让它预测噪声**就够了。
+
+DDPM 用一个高斯分布去近似反向过程：
 
 $$
 p_\theta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)
-=\mathcal{N}\bigl(\mathbf{x}_{t-1};\boldsymbol{\mu}_\theta(\mathbf{x}_t,t),\boldsymbol{\Sigma}_\theta(\mathbf{x}_t,t)\bigr).
+=\mathcal{N}\bigl(\mathbf{x}_{t-1};\boldsymbol{\mu}_\theta(\mathbf{x}_t,t),\boldsymbol{\Sigma}_\theta(\mathbf{x}_t,t)\bigr),
 \tag{5.20}
 $$
 
-训练目标是最大化数据的对数似然，等价于最小化负 ELBO。经过推导（Ho 等[[10]](./references.md#ref-10)），损失可以化简为
+并令均值取与上式相同的形式，只把 $\boldsymbol{\epsilon}$ 换成网络预测 $\boldsymbol{\epsilon}_\theta$：
+
+$$
+\boldsymbol{\mu}_\theta(\mathbf{x}_t,t)
+=\frac{1}{\sqrt{\alpha_t}}\Bigl(\mathbf{x}_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\boldsymbol{\epsilon}_\theta(\mathbf{x}_t,t)\Bigr).
+\tag{5.21}
+$$
+
+### 训练目标从哪里来
+
+训练目标是最大化对数似然，等价于最小化负 ELBO。把 ELBO 按时间步拆开，可以写成
+
+$$
+\mathcal{L}
+=\mathbb{E}_q\Bigl[
+\underbrace{D_{\mathrm{KL}}\bigl(q(\mathbf{x}_T\mid\mathbf{x}_0)\|p(\mathbf{x}_T)\bigr)}_{L_T}
++\sum_{t=2}^{T}\underbrace{D_{\mathrm{KL}}\bigl(q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)\|p_\theta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)\bigr)}_{L_{t-1}}
+-\underbrace{\log p_\theta(\mathbf{x}_0\mid\mathbf{x}_1)}_{L_0}\Bigr].
+$$
+
+$L_T$ 与参数无关（前向是固定的），可以忽略。每个 $L_{t-1}$ 是两个高斯的 KL：它们的方差相同（都取 $\tilde\beta_t$），所以 KL 只取决于均值之差：
+
+$$
+L_{t-1}
+=\frac{1}{2\tilde\beta_t}\bigl\|\tilde{\boldsymbol{\mu}}_t-\boldsymbol{\mu}_\theta(\mathbf{x}_t,t)\bigr\|^2
+=\frac{\beta_t^2}{2\tilde\beta_t(1-\bar\alpha_t)\alpha_t}
+\bigl\|\boldsymbol{\epsilon}-\boldsymbol{\epsilon}_\theta(\mathbf{x}_t,t)\bigr\|^2 .
+$$
+
+最后一步代入了两个均值的表达式——**均值之差正好正比于噪声之差**。Ho 等人发现，把前面的系数丢掉、用等权重的简单损失，训练更稳定、效果更好：
 
 $$
 \mathcal{L}_{\text{simple}}
 =\mathbb{E}_{t,\mathbf{x}_0,\boldsymbol{\epsilon}}
 \Bigl[\bigl\|\boldsymbol{\epsilon}-\boldsymbol{\epsilon}_\theta\bigl(\sqrt{\bar\alpha_t}\mathbf{x}_0+\sqrt{1-\bar\alpha_t}\boldsymbol{\epsilon},\,t\bigr)\bigr\|_2^2\Bigr].
-\tag{5.21}
+\tag{5.22}
 $$
 
 也就是：**给网络看一张加了噪的图和一个时间步，让它预测加进去的噪声**。这是一个极其朴素的回归问题，没有任何对抗、没有 ELBO 的显式积分——这正是扩散模型好训的原因。
 
-反向采样时，用网络预测的噪声反推均值：
+采样时，从 $\mathbf{x}_T\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ 出发，对 $t=T,\dots,1$：
 
 $$
-\boldsymbol{\mu}_\theta(\mathbf{x}_t,t)
-=\frac{1}{\sqrt{\alpha_t}}\Bigl(\mathbf{x}_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\boldsymbol{\epsilon}_\theta(\mathbf{x}_t,t)\Bigr),
-\tag{5.22}
+\mathbf{x}_{t-1}
+=\frac{1}{\sqrt{\alpha_t}}\Bigl(\mathbf{x}_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\boldsymbol{\epsilon}_\theta(\mathbf{x}_t,t)\Bigr)
++\sqrt{\beta_t}\,\mathbf{z},
+\qquad
+\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})\ \ (t>1),
 $$
 
-再按方差加一点噪声，逐步从 $t=T$ 走到 $t=1$。
+最后一步 $t=1$ 不加噪声。
 
 ## 与得分的关系
 
-式 (5.21) 还可以从另一个角度理解。对加噪分布 $q_t(\mathbf{x}_t)$，其得分是 $\nabla_{\mathbf{x}}\log q_t(\mathbf{x})$。可以证明
+式 (5.22) 还可以从另一个角度理解。对加噪分布 $q_t(\mathbf{x}_t)$，其得分是 $\nabla_{\mathbf{x}}\log q_t(\mathbf{x})$。由式 (5.19)，给定 $\mathbf{x}_0$ 时
 
 $$
-\nabla_{\mathbf{x}_t}\log q_t(\mathbf{x}_t)
-=-\frac{\boldsymbol{\epsilon}}{\sqrt{1-\bar\alpha_t}},
+q_t(\mathbf{x}_t\mid\mathbf{x}_0)
+=\mathcal{N}\bigl(\sqrt{\bar\alpha_t}\mathbf{x}_0,(1-\bar\alpha_t)\mathbf{I}\bigr),
+$$
+
+对 $\mathbf{x}_t$ 求对数密度的梯度：
+
+$$
+\nabla_{\mathbf{x}_t}\log q_t(\mathbf{x}_t\mid\mathbf{x}_0)
+=-\frac{\mathbf{x}_t-\sqrt{\bar\alpha_t}\mathbf{x}_0}{1-\bar\alpha_t}
+=-\frac{\boldsymbol{\epsilon}}{\sqrt{1-\bar\alpha_t}}.
 \tag{5.23}
 $$
 
-也就是说，**预测噪声等价于预测得分**（差一个已知的缩放）。于是“去噪”与“沿着密度梯度走”是同一件事：
+（对 $\mathbf{x}_0$ 取期望后，这个关系对边缘分布 $q_t(\mathbf{x}_t)$ 同样成立。）也就是说，**预测噪声等价于预测得分**（差一个已知的缩放）。于是“去噪”与“沿着密度梯度走”是同一件事：
 
 - 得分匹配（Song 等[[11]](./references.md#ref-11)）从 $q_t$ 的得分出发，用 Langevin 动力学采样；
 - DDPM 从离散的加噪链出发，用高斯反向转移采样。

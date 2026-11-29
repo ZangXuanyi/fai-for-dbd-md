@@ -24,21 +24,63 @@ $$
 
 ### 最优判别器
 
-固定 $G$，把期望写成对分布的积分。记 $p_g$ 为 $G$ 的前推分布，则对任意 $x$，
+固定 $G$，把期望写成对分布的积分。记 $p_g$ 为 $G$ 的前推分布，则目标里与 $D$ 有关的部分是
 
 $$
-D^\star(x)=\frac{p_{\text{data}}(x)}{p_{\text{data}}(x)+p_g(x)} .
+\max_D\;\int p_{\text{data}}(\mathbf{x})\log D(\mathbf{x})\,d\mathbf{x}
++\int p_g(\mathbf{x})\log\bigl(1-D(\mathbf{x})\bigr)\,d\mathbf{x}.
+$$
+
+这个积分对每个 $\mathbf{x}$ 是独立的，所以可以逐点最大化。记 $a=p_{\text{data}}(\mathbf{x})$、$b=p_g(\mathbf{x})$，对 $D$ 求导并令零：
+
+$$
+\frac{d}{dD}\bigl[a\log D+b\log(1-D)\bigr]
+=\frac{a}{D}-\frac{b}{1-D}=0 .
+$$
+
+解得
+
+$$
+D^\star(\mathbf{x})=\frac{p_{\text{data}}(\mathbf{x})}{p_{\text{data}}(\mathbf{x})+p_g(\mathbf{x})}.
 \tag{5.2}
 $$
 
-推导只需对 $D(x)$ 求导并令其为零：这是逐个 $x$ 独立的最优化问题。把 $D^\star$ 代回式 (5.1)，经过整理得到
+它有一个很直观的读法：**判别器输出的其实是“这个样本来自真实数据的后验概率”**。若 $p_g=p_{\text{data}}$，则处处 $D^\star=1/2$——完全分不出来。
+
+### 代回目标：JS 散度
+
+把 $D^\star$ 代回式 (5.1)，记 $m=(p_{\text{data}}+p_g)/2$。先看第一项：
 
 $$
-\mathcal{L}(G)=-\log 4+2\,\operatorname{JSD}\bigl(p_{\text{data}}\,\|\,p_g\bigr),
+\mathbb{E}_{p_{\text{data}}}\bigl[\log D^\star\bigr]
+=\mathbb{E}_{p_{\text{data}}}\Bigl[\log\frac{p_{\text{data}}}{p_{\text{data}}+p_g}\Bigr]
+=\mathbb{E}_{p_{\text{data}}}\Bigl[\log\frac{p_{\text{data}}}{2m}\Bigr]
+=-\log 2+\operatorname{KL}\bigl(p_{\text{data}}\|m\bigr).
+$$
+
+同理第二项：
+
+$$
+\mathbb{E}_{p_g}\bigl[\log(1-D^\star)\bigr]
+=\mathbb{E}_{p_g}\Bigl[\log\frac{p_g}{2m}\Bigr]
+=-\log 2+\operatorname{KL}\bigl(p_g\|m\bigr).
+$$
+
+两项相加，用 JS 散度的定义
+
+$$
+\operatorname{JSD}(p\|q)=\tfrac12\operatorname{KL}(p\|m)+\tfrac12\operatorname{KL}(q\|m),
+\qquad m=\tfrac12(p+q),
+$$
+
+得到
+
+$$
+\mathcal{L}(G)=-\log 4+2\,\operatorname{JSD}\bigl(p_{\text{data}}\,\|\,p_g\bigr).
 \tag{5.3}
 $$
 
-其中 $\operatorname{JSD}$ 是 Jensen–Shannon 散度。于是**训练 GAN 等价于最小化两个分布之间的 JS 散度**——这解释了它为什么能“逼近数据分布”，也埋下了不稳定的种子。
+于是**训练 GAN 等价于最小化两个分布之间的 JS 散度**——这解释了它为什么能“逼近数据分布”，也埋下了不稳定的种子。
 
 ### 为什么不稳定
 

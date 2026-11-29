@@ -40,16 +40,34 @@ $$
 
 ### ELBO 的推导
 
-对任意分布 $q_\phi(\mathbf{z}\mid\mathbf{x})$，由 Jensen 不等式：
+我们从对数似然出发，一步一步推到 ELBO。先引入一个任意分布 $q_\phi(\mathbf{z}\mid\mathbf{x})$（它就是编码器），并在积分里乘上再除掉它：
 
 $$
 \log p_\theta(\mathbf{x})
-=\log\mathbb{E}_{q_\phi}\Bigl[\frac{p_\theta(\mathbf{x},\mathbf{z})}{q_\phi(\mathbf{z}\mid\mathbf{x})}\Bigr]
+=\log\int p_\theta(\mathbf{x},\mathbf{z})\,d\mathbf{z}
+=\log\int q_\phi(\mathbf{z}\mid\mathbf{x})\,
+\frac{p_\theta(\mathbf{x},\mathbf{z})}{q_\phi(\mathbf{z}\mid\mathbf{x})}\,d\mathbf{z}.
+$$
+
+右边是一个期望：$\log\mathbb{E}_{q_\phi}\bigl[p_\theta(\mathbf{x},\mathbf{z})/q_\phi(\mathbf{z}\mid\mathbf{x})\bigr]$。因为 $\log$ 是凹函数，由 Jensen 不等式 $\log\mathbb{E}[X]\ge\mathbb{E}[\log X]$，得到
+
+$$
+\log p_\theta(\mathbf{x})
 \ge \mathbb{E}_{q_\phi}\Bigl[\log\frac{p_\theta(\mathbf{x},\mathbf{z})}{q_\phi(\mathbf{z}\mid\mathbf{x})}\Bigr].
 \tag{5.11}
 $$
 
-把联合分布拆开 $p_\theta(\mathbf{x},\mathbf{z})=p_\theta(\mathbf{x}\mid\mathbf{z})p(\mathbf{z})$，得到**证据下界**（ELBO）：
+这一步就是“下界”的来源：**用编码器分布去平均，得到的永远不超过真实对数似然**。
+
+把联合分布拆开 $p_\theta(\mathbf{x},\mathbf{z})=p_\theta(\mathbf{x}\mid\mathbf{z})p(\mathbf{z})$，再把对数里的商拆成和：
+
+$$
+\mathbb{E}_{q_\phi}\Bigl[\log\frac{p_\theta(\mathbf{x}\mid\mathbf{z})p(\mathbf{z})}{q_\phi(\mathbf{z}\mid\mathbf{x})}\Bigr]
+=\underbrace{\mathbb{E}_{q_\phi}\bigl[\log p_\theta(\mathbf{x}\mid\mathbf{z})\bigr]}_{\text{重构项}}
+-\underbrace{\mathbb{E}_{q_\phi}\Bigl[\log\frac{q_\phi(\mathbf{z}\mid\mathbf{x})}{p(\mathbf{z})}\Bigr]}_{\text{KL 项}}.
+$$
+
+第二个期望正是 KL 散度的定义，于是
 
 $$
 \mathcal{L}(\theta,\phi;\mathbf{x})
@@ -63,6 +81,18 @@ $$
 - **重构项**要求潜变量还能还原输入；
 - **KL 项**要求编码器输出的分布不要偏离先验太远。
 
+### 下界差了多少
+
+把 $\log p_\theta(\mathbf{x})$ 与 ELBO 相减，可以算出一个精确的表达式：
+
+$$
+\log p_\theta(\mathbf{x})-\mathcal{L}
+=D_{\mathrm{KL}}\bigl(q_\phi(\mathbf{z}\mid\mathbf{x})\,\|\,p_\theta(\mathbf{z}\mid\mathbf{x})\bigr)
+\ge 0 .
+$$
+
+也就是说，**ELBO 与真实似然的差距，正好是“近似后验”与“真实后验”的 KL**。当编码器足够好、$q_\phi$ 逼近真实后验时，下界变紧；这也是为什么 VAE 一边优化重构、一边优化 KL：前者让模型拟合数据，后者让编码器靠近先验、缩小这个差距。
+
 没有 KL 项，就退化成自编码器，潜空间没有结构；KL 太强，潜变量就退化为先验，重构变差。两者的平衡决定了 VAE 的“生成质量”与“重构质量”之间的取舍。
 
 ### 高斯情形与重参数化
@@ -70,10 +100,28 @@ $$
 通常取
 
 $$
-q_\phi(\mathbf{z}\mid\mathbf{x})=\mathcal{N}\bigl(\boldsymbol{\mu}_\phi(\mathbf{x}),\operatorname{diag}(\boldsymbol{\sigma}^2_\phi(\mathbf{x}))\bigr).
+q_\phi(\mathbf{z}\mid\mathbf{x})=\mathcal{N}\bigl(\boldsymbol{\mu}_\phi(\mathbf{x}),\operatorname{diag}(\boldsymbol{\sigma}^2_\phi(\mathbf{x}))\bigr),
+\qquad
+p(\mathbf{z})=\mathcal{N}(\mathbf{0},\mathbf{I}).
 $$
 
-此时 KL 项有闭式解：
+此时 KL 项可以逐维算出来。对一维情形，设 $q=\mathcal{N}(\mu,\sigma^2)$、$p=\mathcal{N}(0,1)$，则
+
+$$
+D_{\mathrm{KL}}(q\|p)
+=\mathbb{E}_{q}\Bigl[\log\frac{q(z)}{p(z)}\Bigr]
+=\mathbb{E}_{q}\Bigl[-\tfrac12\log(2\pi\sigma^2)-\frac{(z-\mu)^2}{2\sigma^2}
++\tfrac12\log(2\pi)+\frac{z^2}{2}\Bigr].
+$$
+
+利用 $\mathbb{E}_q[(z-\mu)^2]=\sigma^2$、$\mathbb{E}_q[z^2]=\mu^2+\sigma^2$，化简得
+
+$$
+D_{\mathrm{KL}}\bigl(\mathcal{N}(\mu,\sigma^2)\,\|\,\mathcal{N}(0,1)\bigr)
+=\frac12\bigl(\mu^2+\sigma^2-\log\sigma^2-1\bigr).
+$$
+
+各维独立，求和即得
 
 $$
 D_{\mathrm{KL}}\bigl(\mathcal{N}(\boldsymbol{\mu},\boldsymbol{\sigma}^2)\,\|\,\mathcal{N}(\mathbf{0},\mathbf{I})\bigr)
@@ -81,7 +129,9 @@ D_{\mathrm{KL}}\bigl(\mathcal{N}(\boldsymbol{\mu},\boldsymbol{\sigma}^2)\,\|\,\m
 \tag{5.13}
 $$
 
-重构项需要对 $q_\phi$ 采样，但采样本身不可导。**重参数化**把随机性挪到外部：
+它有一个很好的性质：**不需要采样就能算**，因此 KL 项可以直接加进损失。
+
+重构项则需要对 $q_\phi$ 采样，但采样本身不可导。**重参数化**把随机性挪到外部：
 
 $$
 \mathbf{z}=\boldsymbol{\mu}_\phi(\mathbf{x})+\boldsymbol{\sigma}_\phi(\mathbf{x})\odot\boldsymbol{\epsilon},
@@ -89,7 +139,16 @@ $$
 \tag{5.14}
 $$
 
-这样 $\mathbf{z}$ 对 $\boldsymbol{\mu},\boldsymbol{\sigma}$ 可导，梯度可以穿过采样回传。整个模型就可以用普通的随机梯度下降训练了。
+于是对 $\boldsymbol{\mu}$ 和 $\boldsymbol{\sigma}$ 的梯度可以直接穿过 $\mathbf{z}$：
+
+$$
+\frac{\partial\mathcal{L}}{\partial\boldsymbol{\mu}}
+=\frac{\partial\mathcal{L}}{\partial\mathbf{z}},\qquad
+\frac{\partial\mathcal{L}}{\partial\boldsymbol{\sigma}}
+=\frac{\partial\mathcal{L}}{\partial\mathbf{z}}\odot\boldsymbol{\epsilon}.
+$$
+
+这样整个模型就可以用普通的随机梯度下降训练了。实现上通常让网络输出 $\log\sigma^2$ 而不是 $\sigma$，避免方差为负、数值更稳定。
 
 ## 训练与实现
 
