@@ -1,0 +1,88 @@
+import { defineConfig } from 'vitepress'
+import { chineseSearchOptimize, pagefindPlugin } from 'vitepress-plugin-pagefind'
+import footnote from 'markdown-it-footnote'
+
+const repo = 'https://github.com/ZangXuanyi/fai-for-dbd-md'
+
+export default defineConfig({
+  lang: 'zh-CN',
+  title: '人工智能基础知识手册',
+  description: '从线性层到扩散模型与强化学习：一本讲「为什么」的人工智能基础讲义',
+  base: '/fai-for-dbd-md/',
+
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/fai-for-dbd-md/favicon.svg' }],
+    ['meta', { name: 'theme-color', content: '#34557a' }],
+  ],
+
+  markdown: {
+    math: true,
+    image: { lazyLoading: true },
+    config(md) {
+      md.use(footnote)
+    },
+  },
+
+  vite: {
+    plugins: [
+      pagefindPlugin({
+        btnPlaceholder: '搜索',
+        placeholder: '搜索文档…',
+        emptyText: '没有找到相关内容',
+        heading: '共 {{searchResult}} 条结果',
+        customSearchQuery: chineseSearchOptimize,
+        excludeSelector: ['img', 'a.header-anchor', '.fai-comments'],
+        filter: item => !item.route.includes('404'),
+      }),
+    ],
+  },
+
+  themeConfig: {
+    nav: [
+      { text: '首页', link: '/' },
+      { text: '代前言', link: '/history' },
+      { text: '版权', link: '/licence' },
+    ],
+
+    sidebar: [
+      {
+        text: '开始阅读',
+        items: [
+          { text: '代前言：人工智能的历史与现状', link: '/history' },
+          { text: '版权与许可', link: '/licence' },
+        ],
+      },
+    ],
+
+    outline: { level: [2, 3], label: '本页目录' },
+    docFooter: { prev: '上一篇', next: '下一篇' },
+    sidebarMenuLabel: '菜单',
+    returnToTopLabel: '回到顶部',
+    darkModeSwitchLabel: '外观',
+    lightModeSwitchTitle: '切换到浅色模式',
+    darkModeSwitchTitle: '切换到深色模式',
+    externalLinkIcon: true,
+
+    editLink: {
+      pattern: `${repo}/edit/main/docs/:path`,
+      text: '在 GitHub 上编辑此页',
+    },
+
+    lastUpdated: { text: '最后更新' },
+
+    socialLinks: [{ icon: 'github', link: repo }],
+
+    footer: {
+      message:
+        '文字与插图 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>'
+        + ' · 站点代码与插图源文件 <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noreferrer">AGPL-3.0</a>',
+      copyright: '© 2026 臧炫懿',
+    },
+
+    notFound: {
+      title: '页面不存在',
+      quote: '这一页还没有写，或者已经被移动。',
+      linkText: '返回首页',
+    },
+  },
+})

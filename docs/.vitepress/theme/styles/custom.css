@@ -1,0 +1,115 @@
+/* ---------- 中文字体回退 ---------- */
+:root {
+  --vp-font-family-base: 'Inter', 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --vp-font-family-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas,
+    'Noto Sans Mono CJK SC', monospace;
+}
+
+/* ---------- 定理 / 定义 / 例 / 旁注 等盒子 ---------- */
+.fai-box {
+  --fai-c: var(--vp-c-text-1);
+  margin: 1.25rem 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--fai-c) 35%, transparent);
+  border-left: 4px solid var(--fai-c);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--fai-c) 5%, transparent);
+  scroll-margin-top: calc(var(--vp-nav-height) + 1rem);
+}
+
+.fai-box__title {
+  margin: 0 0 0.45rem;
+  font-weight: 600;
+  color: var(--fai-c);
+}
+
+.fai-box__body > :first-child {
+  margin-top: 0;
+}
+
+.fai-box__body > :last-child {
+  margin-bottom: 0;
+}
+
+.fai-box--theorem { --fai-c: #3f6f9f; }
+.fai-box--lemma { --fai-c: #3f8f63; }
+.fai-box--proposition { --fai-c: #7457a6; }
+.fai-box--corollary { --fai-c: #b0702a; }
+.fai-box--definition { --fai-c: #b04a4a; }
+.fai-box--example { --fai-c: #2c808c; }
+.fai-box--remark { --fai-c: #9a7a1c; }
+.fai-box--intro { --fai-c: #3f8f63; }
+.fai-box--note { --fai-c: var(--vp-c-brand-1); }
+
+.fai-box--proof {
+  --fai-c: #c0392b;
+  border: none;
+  border-left: 3px solid var(--fai-c);
+  border-radius: 0;
+  background: transparent;
+  padding-left: 1rem;
+}
+
+html.dark .fai-box--theorem { --fai-c: #7fb3e3; }
+html.dark .fai-box--lemma { --fai-c: #7fc9a0; }
+html.dark .fai-box--proposition { --fai-c: #b39ce0; }
+html.dark .fai-box--corollary { --fai-c: #e0a86a; }
+html.dark .fai-box--definition { --fai-c: #e58a8a; }
+html.dark .fai-box--example { --fai-c: #6fc3cf; }
+html.dark .fai-box--remark { --fai-c: #d9bd62; }
+html.dark .fai-box--intro { --fai-c: #7fc9a0; }
+html.dark .fai-box--proof { --fai-c: #e57a6d; }
+
+/* ---------- 插图 ---------- */
+figure.fai-fig {
+  margin: 1.75rem 0;
+  text-align: center;
+}
+
+figure.fai-fig img {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+  border-radius: 4px;
+}
+
+figure.fai-fig figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+
+/* ---------- 公式 ---------- */
+mjx-container[display='true'] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
+mjx-container[jax='CHTML'][display='true'] {
+  margin: 1.1em 0 !important;
+}
+
+/* ---------- 评论 ---------- */
+.fai-comments {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.fai-comments__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.fai-comments__hint {
+  font-size: 0.82rem;
+  color: var(--vp-c-text-3);
+}
+
+.fai-comments__host {
+  min-height: 120px;
+}

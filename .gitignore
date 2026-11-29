@@ -1,1 +1,12 @@
 tex/
+notes/
+.scratch/
+.venv/
+site/
+__pycache__/
+
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+*.local
+.DS_Store

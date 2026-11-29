@@ -1,0 +1,19 @@
+{
+  "name": "fai-for-dbd-md",
+  "version": "0.1.0",
+  "private": true,
+  "description": "《人工智能基础知识手册》在线版",
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev docs",
+    "build": "vitepress build docs",
+    "preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "markdown-it-footnote": "^4.0.0",
+    "markdown-it-mathjax3": "^4.3.2",
+    "pagefind": "^1.6.0",
+    "vitepress": "1.6.4",
+    "vitepress-plugin-pagefind": "0.4.27"
+  }
+}
