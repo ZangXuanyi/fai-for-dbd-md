@@ -27,7 +27,7 @@ print(out.shape, h_n.shape)     # (8, 20, 64)  (2, 8, 64)
 
 - `batch_first=True` 时输入是 `(B, T, d_x)`，否则是 `(T, B, d_x)`。**默认是 `False`**，这是新手最常踩的坑。
 - `out` 是每个时间步的隐藏状态，形状 `(B, T, d_h)`（双向时最后一维是 `2*d_h`）。
-- `h_n` 是最后一层的最终状态，形状 `(num_layers, B, d_h)`。做 Many-to-One 分类时通常用 `h_n[-1]`，而不是 `out[:, -1, :]`——两者在单向、无 dropout 时相同，但用 `h_n` 更稳妥（尤其是多层/双向时）。
+- `h_n` 是每一层各自的最终状态（`h_n[-1]` 才是最后一层），形状 `(num_layers, B, d_h)`。做 Many-to-One 分类时通常用 `h_n[-1]`，而不是 `out[:, -1, :]`——两者在单向、无 dropout 时相同，但用 `h_n` 更稳妥（尤其是多层/双向时）。
 - LSTM 还会多返回一个细胞状态 `c_n`，形状与 `h_n` 相同。
 
 一个最小的 Many-to-One 分类器：
@@ -58,7 +58,7 @@ lengths = torch.tensor([20, 17, 9, 5])
 x = torch.randn(4, 20, 32)
 
 packed = pack_padded_sequence(x, lengths, batch_first=True, enforce_sorted=False)
-out, (h_n, c_n) = rnn(packed)
+out, h_n = rnn(packed)          # 若 rnn 是 LSTM，则为 out, (h_n, c_n)
 out, _ = pad_packed_sequence(out, batch_first=True, total_length=20)
 ```
 
@@ -128,8 +128,18 @@ for chunk in chunks:                 # 每段形状 (B, k, d_x)
 把上面的技巧拼起来，就是一个可以跑的例子（以字符级语言模型为例）：
 
 ```python
-model = nn.LSTM(input_size=vocab_size, hidden_size=256, num_layers=2,
-                batch_first=True, dropout=0.1)
+class CharLM(nn.Module):
+    def __init__(self, vocab_size, hidden_size=256):
+        super().__init__()
+        self.lstm = nn.LSTM(input_size=vocab_size, hidden_size=hidden_size,
+                            num_layers=2, batch_first=True, dropout=0.1)
+        self.head = nn.Linear(hidden_size, vocab_size)   # 隐状态 → 词表 logits
+
+    def forward(self, x):
+        out, _ = self.lstm(x)           # (B, T, hidden_size)
+        return self.head(out)           # (B, T, vocab_size)
+
+model = CharLM(vocab_size)
 criterion = nn.CrossEntropyLoss()
 optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
 
@@ -137,7 +147,7 @@ for epoch in range(num_epochs):
     model.train()
     for x, y in loader:                 # x: (B, T), y: (B, T)
         x_onehot = torch.nn.functional.one_hot(x, vocab_size).float()
-        logits, _ = model(x_onehot)
+        logits = model(x_onehot)
         loss = criterion(logits.reshape(-1, vocab_size), y.reshape(-1))
 
         optimizer.zero_grad()
@@ -146,7 +156,7 @@ for epoch in range(num_epochs):
         optimizer.step()
 ```
 
-这里没有做 teacher forcing——语言模型本身就是“用前一个 token 预测下一个”，输入与目标天然错开一位。Seq2Seq 里的 teacher forcing 会在下一节展开。
+这里的训练方式本身就是 teacher forcing：每一步输入的都是真实的前缀，而不是模型自己上一步的输出，输入与目标天然错开一位。Seq2Seq 里的 teacher forcing 及其带来的训练/推理不一致，会在下一节展开。
 
 ## 小结
 
