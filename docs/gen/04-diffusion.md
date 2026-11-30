@@ -190,10 +190,10 @@ $$
 
 对边缘分布，需要用后验加权：$\nabla\log q_t(\mathbf{x}_t)=\mathbb{E}_{p(\mathbf{x}_0\mid\mathbf{x}_t)}[\nabla\log q_t(\mathbf{x}_t\mid\mathbf{x}_0)]$，并把右端的 $\boldsymbol{\epsilon}$ 换成 $\mathbb{E}[\boldsymbol{\epsilon}\mid\mathbf{x}_t]$。也就是说，**预测噪声等价于预测得分**（差一个已知的缩放）。于是“去噪”与“沿着密度梯度走”是同一件事：
 
-- 得分匹配（Song 等[[11]](./references.md#ref-11)）从 $q_t$ 的得分出发，用 Langevin 动力学采样；
+- 得分匹配（NCSN，Song & Ermon 2019）从 $q_t$ 的得分出发，用 Langevin 动力学采样；
 - DDPM 从离散的加噪链出发，用高斯反向转移采样。
 
-两者在连续时间极限下收敛到同一个随机微分方程，只是一个用离散时间、一个用连续时间描述。
+两者都是离散时间方法，在连续时间极限下分别对应 VE-SDE 与 VP-SDE；Song 等[[11]](./references.md#ref-11)把它们统一进同一个 SDE 框架。
 
 ## DDIM 与加速采样
 
@@ -208,7 +208,7 @@ $$
 \tag{5.24}
 $$
 
-其中 $\hat{\mathbf{x}}_0$ 是由 $\mathbf{x}_t$ 和预测噪声反推的“干净样本估计”。取 $\sigma_t=0$（即 $\eta=0$）时反向过程本身就是确定性的，因此可以把步长放大到几十步——随机性由 $\eta$ 控制，与步长无关。后来的 DPM-Solver 等把这一步做到 10–20 步，扩散才真正具备实用价值。
+其中 $\hat{\mathbf{x}}_0$ 是由 $\mathbf{x}_t$ 和预测噪声反推的“干净样本估计”。由于前向过程是非马尔可夫的，可以只在一个子序列上采样，从而把步数降到几十步；取 $\sigma_t=0$（即 $\eta=0$）时反向过程是确定性的，少步时质量最好——随机性由 $\eta$ 控制，与步数无关。后来的 DPM-Solver 等把这一步做到 10–20 步，扩散才真正具备实用价值。
 
 ## 无分类器引导（CFG）
 

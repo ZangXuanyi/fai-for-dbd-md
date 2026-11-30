@@ -77,8 +77,8 @@ $$
 
 SAC（Haarnoja 等[[6]](./references.md#ref-6)）把上面的理论落成离策略的 actor-critic：
 
-- ** critic **：学 soft Q，目标用式 (6.25) 的自举（目标网络稳定）；
-- ** actor **：不直接对 Q 求 max，而是把策略参数化为高斯，最小化与 Boltzmann 分布的 KL：
+- **critic**：学 soft Q，目标用式 (6.25) 的自举（目标网络稳定）；
+- **actor**：不直接对 Q 求 max，而是把策略参数化为高斯，最小化与 Boltzmann 分布的 KL：
 
 $$
 \mathcal{L}_\pi(\theta)
